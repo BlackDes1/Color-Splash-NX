@@ -1,0 +1,11 @@
+# Changelog
+
+## v1.0.0 — Initial Release
+
+- Native Nintendo Switch `.nro` port of *Paper Mario: Color Splash* (PAL `CNFP01`, `00050000-1F600B00`) using static PowerPC-to-AArch64 recompilation and native deko3d rendering.
+- Locked 30.0 fps handheld at stock clocks (`CPU 1020 MHz / GPU 384 MHz / mem 1331 MHz`) across tested maps and 6-card battles.
+- Full TV / no-touchscreen controller support (single-screen mode from boot, Simple + Button Controls from start, automatic card flick, card paint + Left Stick Down fix, right-stick scissors, `+` game menu, controller pointer for menus/shops, right-stick click pointer toggle) with handheld touchscreen always active.
+- In-game Settings Overlay (hold `Minus` for 0.5 s) with Gameplay, Picture, Controls, Audio, Language / About, and Dev tabs.
+- Native opening-movie playback via pinned devkitPro FFmpeg 7.1-5 (`--no-movies` option available).
+- Zero-dependency player-side builders for Windows (x64), macOS (Apple Silicon & Intel), and Linux (x64 & arm64).
+- Automated copyright cleanliness check (`tools/check_copyright.py`) verifying zero game files, keys, save states, shader caches, or decompiled code in the repository.

@@ -1,0 +1,46 @@
+# Color Splash (CNFP01) functions the runtime replaces, runtime/src/cs_gameplay.cpp. Found in the PAL main.rpx.
+021371DC  # is a living boss in this battle? (unit flag 0x20000000)
+021372C0  # the same for a mid-boss
+025E8510  # talk window: does the player go on now?
+0242CEB0  # card list: remove the selected cards
+02120394  # guard: the button was pressed
+021714C0  # battle: the player chooses cards
+02262F24  # position of an item (r3) into r4, r5, r6
+02438AD0  # message text (r3) for a label (r4)
+# "@": the hook runs just before the instruction
+@02172068  # battle card menu, state 0xF1: r9 = "the flick is done"
+@0219CF60  # battle card paint: r5 = cancel mask (StickLDown | B | DPadDown)
+@0219E5CC  # battle card flick: r11 = cancel mask (StickLDown | B | DPadDown)
+@0213DD40  # damage: f29 = the HP to store in unit r28, f31 = the HP before
+@02140CC4  # hit effect on an enemy (unit r26, hit record r28)
+@02183808  # battle: the name over a targeted enemy is ready at r1+0x28 (r30 characters, unit r18)
+0243F9DC  # title: IconTvDrc setup (hidden in single-screen mode)
+0274A5EC  # qsort: native sort for draw-list comparator 02364078 (WWHD_NATIVE_QSORT=0 to disable)
+@0243FF48  # title: r9 bit 0 = IconTvDrc touch toggle
+@0243FF68  # title: r3 bit 0x04000000 = Minus screen toggle
+@024404F8  # title: r12+4 = "play on the GamePad" (the game's own Off-TV mode)
+@021EF104  # new options file: r0 = the battle controls (0 touch, 1 buttons, 2 advanced touch)
+@0241D5E8  # options menu: r3 = "the battle controls are still locked"
+@0241DBDC  # the same for the first button choice
+@0241DC14  # the same for the second
+# buttons instead of the pen, runtime/src/cs_controls.cpp (addresses from Project-Lumen-Etherion)
+0231348C  # cutting out: update
+@022B37CC  # level: r3 = "the pen is on Open Menu"
+@0265D938  # world map: the same
+@0265D980  # world map: the menu opens
+@0241F58C  # menu: after the update of the cards (r31 + 0x18)
+@0243030C  # card into the cut-out: before the hand's update
+@02430310  # and after it
+@0242C1E4  # hand: r0 = its layout
+@024304C0  # r0 = the dropped card
+@024308F8  # painting begins
+@02430AC4  # cr2 = the pen did not touch just now
+@02430B5C  # cr2 = the pen is up
+@02430BB0  # cr2 = the pen is beside the card
+@02430CC0  # f1 = pen x, for a splash
+@02430CD4  # f1 = pen y
+@02431098  # f1 = pen x
+@024310AC  # f1 = pen y
+@026299D4  # thing shop: update
+@02186944  # battle tutorial: r8 = the battle controls
+@024350F4  # movie sound: r10 = "stop"

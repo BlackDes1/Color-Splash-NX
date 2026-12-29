@@ -1,0 +1,33 @@
+name: Builder / setup problem
+description: Report an issue building the .nro on Windows, macOS, or Linux
+labels: ["builder"]
+body:
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Windows (x64)
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux (x64)
+        - Linux (arm64)
+    validations:
+      required: true
+  - type: dropdown
+    id: dump
+    attributes:
+      label: Game dump format
+      options:
+        - Extracted folder (code/content/meta)
+        - .wua archive
+        - .wux / .wud disc image
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Console output / error message
+      description: Paste the full error message from the builder window.
+    validations:
+      required: true

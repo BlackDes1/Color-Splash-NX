@@ -1,0 +1,30 @@
+# the game and everything derived from it: never committed
+/game/
+/local/
+/build/
+*.rpx
+*.rpl
+*.elf
+*.nro
+*.nacp
+*.dksh
+*.dkc
+*.bin
+*.hevc
+*.lzarc
+*.bfsha
+*.bfres
+*.wwstate
+*.wux
+*.wud
+*.wua
+*.sav
+*.key
+# the task watcher's state
+/win/logs/
+/win/task.*
+!/win/task.ps1
+__pycache__/
+
+win/live.txt
+win/*.log

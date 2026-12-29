@@ -1,0 +1,1 @@
+& "$PSScriptRoot\pack.ps1"
