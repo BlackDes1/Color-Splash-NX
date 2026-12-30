@@ -2228,6 +2228,8 @@ HLE(gx2, GX2GPUTimeToCPUTime) { ret64(c, arg64(c, 3)); }
 HLE(gx2, GX2SampleTopGPUCycle) { if (arg(c, 0)) st64(arg(c, 0), timebase::guest_now()); }
 HLE(gx2, GX2SampleBottomGPUCycle) { if (arg(c, 0)) st64(arg(c, 0), timebase::guest_now()); }
 
+namespace gx2 { void sync_render_thread() { render_sync(); } }
+
 // ---------------------------------------------------------------- save states
 
 // the game is frozen between frames: finish all queued GPU work and let pending flips execute, so no

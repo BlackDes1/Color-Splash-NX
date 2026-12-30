@@ -32,7 +32,8 @@ namespace {
 constexpr float kWidth = 1280, kHeight = 720;  // the GamePad picture's own units
 
 // from the game's main thread to the thread that reads the pad and back, in rendered frames
-std::atomic<uint64_t> g_menu_until{0}, g_world_seen{0}, g_world_until{0}, g_shop_until{0}, g_scissors_until{0};
+std::atomic<uint64_t> g_menu_until{0}, g_worldmap_until{0}, g_world_seen{0}, g_world_until{0}, g_shop_until{0},
+    g_battle_touch_until{0}, g_scissors_until{0};
 std::atomic<bool> g_world_menu{false};
 std::atomic<int> g_turn{0};             // ZL / ZR in the menu
 std::atomic<uint32_t> g_scissors{0};    // where the scissors are: 0, or pack()
@@ -100,20 +101,29 @@ void cscontrols::pad(uint32_t status) {
     const uint32_t trigger = ld32(status + 4);
     const Field where = field();
     if (where != Field::Blocked) g_world_menu = false;
-    if (where != Field::Ready) g_menu_until = 0;
+    if (where != Field::Ready) g_menu_until = 0, g_worldmap_until = 0;
     const bool world = where == Field::Blocked && frame <= g_world_seen.load();
 
     const uint32_t menu = ld32(0x100B5F6C);
     if (g_world_menu && (!menu || !ld32(menu) || !ld8(menu + 0x24))) g_world_menu = false;
     const bool in_menu = menu && ld32(menu) == 2 && (where == Field::Menu || g_world_menu);
 
-    if (in_menu) {  // Plus leaves the menu as B does
+    if (in_menu) {  // Plus or short Minus leaves the menu as B does
         for (uint32_t at : {0u, 4u, 8u})
-            if (const uint32_t v = ld32(status + at); v & kPlus) st32(status + at, (v & ~kPlus) | kB);
-    } else if (trigger & kPlus) {
-        if (where == Field::Ready) g_menu_until = frame + 3;
-        else if (world) g_world_until = frame + 3;
+            if (const uint32_t v = ld32(status + at); v & (kPlus | kMinus))
+                st32(status + at, (v & ~(kPlus | kMinus)) | kB);
+    } else {
+        if (trigger & kPlus) {
+            if (where == Field::Ready) g_worldmap_until = frame + 3;
+            else if (world) g_world_until = frame + 3;
+        }
+        if (trigger & kMinus) {
+            if (where == Field::Ready) g_menu_until = frame + 3;
+            else if (world) g_world_until = frame + 3;
+        }
     }
+    // Minus is handled by the port (short: Game Menu, hold: Settings Overlay) and must never toggle TV/GamePad mode.
+    drop_buttons(status, kMinus);
 
     if (trigger & kStickR) everywhere = !everywhere;
     const bool finger = ld16(status + 0x56) != 0;
@@ -121,7 +131,7 @@ void cscontrols::pad(uint32_t status) {
     else if (finger_last && trigger) finger_last = false, waking = trigger & kA;
     const float dt = float(std::min<uint64_t>(frame - last, 3));
     g_turn = 0;
-    if ((in_menu || everywhere || frame <= g_shop_until.load()) && !finger) {
+    if ((in_menu || everywhere || frame <= g_shop_until.load() || frame <= g_battle_touch_until.load()) && !finger) {
         if (!shown) x = in_menu ? 658 : 640, y = in_menu ? 46 : 360, repeat = 0;
         shown = true;
         last = frame;
@@ -163,10 +173,22 @@ void cscontrols::pad(uint32_t status) {
     touch(status, cx, cy);
 }
 
-// ---- the menu: the two places that ask whether the pen is on "Open Menu". r3 = the answer
+// ---- the menu & world map: places that ask whether the pen is on "Open Menu" or "World Map". r3 = the answer
 extern "C" void site_022B37CC(Cpu* c) {
     const uint64_t until = g_menu_until.exchange(0);
     if (until && render::frame_count() <= until && field() == Field::Ready) c->r[3] = 1;
+}
+extern "C" void site_022B3830(Cpu* c) {
+    const uint64_t until = g_worldmap_until.exchange(0);
+    if (until && render::frame_count() <= until && field() == Field::Ready && !ld8(c->r[31] + 0x60)) c->r[3] = 1;
+}
+void cscontrols::battle_card_tick() {
+    const uint32_t p0 = ld32(0x100B5F60u);
+    const uint32_t p1 = p0 ? ld32(p0 + 0x10u) : 0;
+    const uint32_t cfg = p1 ? ld32(p1) : 0;
+    // Battle control modes: 0 = Basic + Touch, 1 = Basic + Buttons, 2 = Advanced + Touch.
+    // In touch-only modes (0 or 2), show the virtual pointer automatically so docked controllers are never stuck.
+    if (cfg && ld32(cfg + 8u) != 1u) g_battle_touch_until = render::frame_count() + 3;
 }
 extern "C" void site_0265D938(Cpu* c) {
     const uint64_t frame = render::frame_count(), until = g_world_until.exchange(0);

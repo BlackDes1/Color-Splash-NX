@@ -3,6 +3,7 @@
 // game's ring per delayed picture) is Project-Lumen-Etherion's runtime/src/hle/pmcs_movie.cpp (MPL-2.0), which decodes
 // with Windows' Media Foundation. The game's demuxer hands over Annex B access units and owns 32 NV12 pictures.
 #include "../runtime.h"
+#include "../gx2/gx2_cmd.h"
 
 #include <cstring>
 #include <deque>
@@ -198,11 +199,15 @@ HLE(h264, H264DECEnd) { movie.end(c, arg(c, 0)); ret(c, 0); }
 HLE(h264, H264DECClose) { movie.close(); ret(c, 0); }
 
 // The game's only DMA copy is one NV12 picture, as unswapped words: done at once, before the game sees the fence.
+// The movie player ping-pongs two NV12 buffers without calling GX2Invalidate (on Wii U DMAE writes GPU-coherent memory).
+// Drain the render thread before overwriting dst, then invalidate CPU_TEXTURE (0x42) so deko3d re-uploads both planes.
 HLE(dmae, DMAECopyMem) {
     const uint32_t dst = arg(c, 0), src = arg(c, 1);
     const uint64_t bytes = uint64_t(arg(c, 2)) * 4;
     if (!dst || !src || arg(c, 3) || dst + bytes > 0x100000000ull || src + bytes > 0x100000000ull) return ret64(c, 0);
+    gx2::sync_render_thread();
     memmove(mem::ptr(dst), mem::ptr(src), bytes);
+    gx2::emit(gx2::OP_INVALIDATE, {0x42u, dst, uint32_t(bytes)});
     ret64(c, 1);
 }
 HLE(dmae, DMAEWaitDone) { ret(c, arg(c, 1) != 0); }

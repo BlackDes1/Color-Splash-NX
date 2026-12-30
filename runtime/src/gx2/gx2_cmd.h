@@ -71,6 +71,8 @@ std::string current_draw_context();
 // emit a command (records into the active display list, or executes now)
 void emit(Op op, const uint32_t* payload, uint32_t n);
 inline void emit(Op op, std::initializer_list<uint32_t> payload) { emit(op, payload.begin(), (uint32_t)payload.size()); }
+// block the calling guest thread until the render thread has executed all prior queued commands
+void sync_render_thread();
 // Producer-thread state: recorded commands may be replayed after a mode change.
 bool recording_display_list();
 

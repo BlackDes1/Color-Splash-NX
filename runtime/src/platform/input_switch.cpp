@@ -351,7 +351,7 @@ void update() {
             if (!other && !overlay::is_open()) pulseUntil = now + 100000000ull;
         }
         s.buttons &= ~uint32_t(kMinus);
-        if (now < pulseUntil) s.buttons |= screen_mode::single_screen() && !g_pro.load(std::memory_order_relaxed) ? kPlus : kMinus;
+        if (now < pulseUntil) s.buttons |= kMinus;
     }
     // both sticks clicked together: a capture of the next frame (its passes in the log, its pictures on the
     // SD card) for a picture that goes wrong, when turned on in the Switch tab; the game gets the clicks as usual

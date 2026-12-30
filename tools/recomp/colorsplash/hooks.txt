@@ -20,12 +20,14 @@
 @0243FF68  # title: r3 bit 0x04000000 = Minus screen toggle
 @024404F8  # title: r12+4 = "play on the GamePad" (the game's own Off-TV mode)
 @021EF104  # new options file: r0 = the battle controls (0 touch, 1 buttons, 2 advanced touch)
+@021EF380  # loaded options file (cf.bin): r0 = battle controls (upgrade 0 -> 1)
 @0241D5E8  # options menu: r3 = "the battle controls are still locked"
 @0241DBDC  # the same for the first button choice
 @0241DC14  # the same for the second
 # buttons instead of the pen, runtime/src/cs_controls.cpp (addresses from Project-Lumen-Etherion)
 0231348C  # cutting out: update
 @022B37CC  # level: r3 = "the pen is on Open Menu"
+@022B3830  # level: r3 = "the pen is on World Map"
 @0265D938  # world map: the same
 @0265D980  # world map: the menu opens
 @0241F58C  # menu: after the update of the cards (r31 + 0x18)
