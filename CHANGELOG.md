@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.1 — Bugfix Release
+
+- **Fixed opening boat cutscene flickering (#1):** `DMAECopyMem` now synchronizes with the render thread before overwriting the ping-pong NV12 video buffers and emits `OP_INVALIDATE` (`CPU_TEXTURE`) so deko3d re-uploads both Y and UV planes cleanly every frame.
+- **Added World Map button in levels (#2):** **`+`** now opens the native Return to World Map prompt in levels, **short `-`** opens/closes the Game Menu (without triggering Wii U TV/GamePad switching), and **hold `-` (0.5 s)** opens the Settings Overlay.
+- **Fixed touch-only battle control softlock (#3):** Upgraded loaded `cf.bin` touch default (`0 → 1`) and enabled the virtual touch pointer automatically during battle card selection whenever a touch-only battle control mode (`Basic + Touch` or `Advanced + Touch`) is active on a controller.
+
 ## v1.0.0 — Initial Release
 
 - Native Nintendo Switch `.nro` port of *Paper Mario: Color Splash* (PAL `CNFP01`, `00050000-1F600B00`) using static PowerPC-to-AArch64 recompilation and native deko3d rendering.
