@@ -4,7 +4,7 @@ Port of tools/wudextract/zarchive.cpp. Needs Python 3.14 or newer (compression.z
 
 usage: wuaextract.py ARCHIVE.wua list
        wuaextract.py ARCHIVE.wua extract OUTDIR [TITLE]    TITLE: 16 hex digits or folder name
-                                                           (default: the USA or European base game, 0005000010143500 or 0005000010143600)
+                                                           (default: Paper Mario: Color Splash PAL, 000500001f600b00)
 """
 import hashlib
 import os
@@ -19,7 +19,7 @@ except ImportError:
     import zstandard
 
 MAGIC, VERSION1, FOOTER, BLOCK = 0x169F52D6, 0x61BF3A01, 144, 65536
-DEFAULT_TITLES = ("0005000010143500", "0005000010143600")  # the base games the port builds from (USA, Europe)
+DEFAULT_TITLES = ("000500001f600b00",)  # Paper Mario: Color Splash (PAL / EUR, CNFP01)
 
 
 def be(b):
@@ -153,7 +153,14 @@ def main():
     cand = next(([t for t in ts if w in (t[0], t[2].lower())] for w in wants
                  if any(w in (t[0], t[2].lower()) for t in ts)), [])
     if not cand:
-        sys.exit("title %s not in the archive (it has: %s)" % (" or ".join(wants), ", ".join(t[2] for t in ts)))
+        found = ", ".join(t[2] for t in ts) or "none"
+        if len(sys.argv) <= 4:
+            sys.exit(
+                "PAL (EUR, CNFP01) base game title 000500001f600b00 not found in the archive "
+                "(archive has: %s). Color Splash NX only supports the PAL (EUR) version; USA/JPN dumps are not supported."
+                % found
+            )
+        sys.exit("title %s not in the archive (it has: %s)" % (" or ".join(wants), found))
     t = max(cand, key=lambda x: x[1])
     print("checking the archive hash ...", flush=True)
     if not z.verify():

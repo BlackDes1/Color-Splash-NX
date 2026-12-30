@@ -106,10 +106,10 @@ def extract_source(args):
         return os.path.abspath(args.game_dir)
     dest = os.path.join(ROOT, "build", "sd-game")
     if args.wua:
-        run([PY_EXE, os.path.join(ROOT, "tools", "wuaextract.py"), os.path.abspath(args.wua), dest])
+        run([PY_EXE, os.path.join(ROOT, "tools", "wuaextract.py"), os.path.abspath(args.wua), "extract", dest])
         return dest
     if args.image:
-        run([PY_EXE, os.path.join(ROOT, "tools", "wudextract.py"), os.path.abspath(args.image), dest])
+        run([PY_EXE, os.path.join(ROOT, "tools", "wudextract.py"), os.path.abspath(args.image), "extract", dest])
         return dest
     fail("provide --game-dir EXTRACTED, --wua GAME.wua, or --image GAME.wux")
 
