@@ -205,11 +205,18 @@ def main():
         sys.exit("the archive's SHA-256 does not match: damaged archive")
     files = list(z.walk(t[3]))
     print("extracting %s (%d files) ..." % (t[2], len(files)), flush=True)
+    seen_paths = set()
     for i, (p, c) in enumerate(files):
         # names come from the archive: keep every file under OUT (`..`, `\` or a drive letter would escape it)
         parts = p.split("/")
         if any(n in ("", ".", "..") or "\\" in n or ":" in n for n in parts):
             sys.exit("unsafe file name in the archive: %r" % p)
+        key = p.lower()
+        if key in seen_paths:
+            # Some .wua archives append a dummy WUP-P-ABCD partition's app.xml/cos.xml/meta.xml/iconTex.tga
+            # under the same folder; keep the first (real game) entry instead of overwriting it.
+            continue
+        seen_paths.add(key)
         dst = os.path.join(out, *parts)
         root = os.path.realpath(out)
         if os.path.commonpath([root, os.path.realpath(dst)]) != root:
