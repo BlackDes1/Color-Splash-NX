@@ -19,7 +19,7 @@ except ImportError:
     import zstandard
 
 MAGIC, VERSION1, FOOTER, BLOCK = 0x169F52D6, 0x61BF3A01, 144, 65536
-DEFAULT_TITLES = ("000500001f600b00",)  # Paper Mario: Color Splash (PAL / EUR, CNFP01)
+DEFAULT_TITLES = ("000500001f600b00", "00050000101f6000")  # Paper Mario: Color Splash (PAL / EUR, WUP-P-CNFP)
 
 
 def be(b):
@@ -93,6 +93,18 @@ class Zar:
         self.cached = i, raw
         return raw
 
+    def read_file_bytes(self, node, limit=65536):
+        _, _, pos, remaining = self.nodes[node]
+        remaining = min(remaining, limit)
+        out = bytearray()
+        while remaining > 0:
+            w = pos % BLOCK
+            n = min(remaining, BLOCK - w)
+            out.extend(self.block(pos // BLOCK)[w:w + n])
+            pos += n
+            remaining -= n
+        return bytes(out)
+
     def write_file(self, node, dst):
         _, _, pos, remaining = self.nodes[node]
         os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -152,8 +164,34 @@ def main():
     wants = [sys.argv[4].lower()] if len(sys.argv) > 4 else list(DEFAULT_TITLES)
     cand = next(([t for t in ts if w in (t[0], t[2].lower())] for w in wants
                  if any(w in (t[0], t[2].lower()) for t in ts)), [])
+    # Some .wua archives store the base game under a placeholder folder like 0000000000000000_v0.
+    # Peek at meta/meta.xml inside each title folder to match the real title ID before giving up.
+    meta_ids = {}
+    if not cand and len(sys.argv) <= 4:
+        for t in ts:
+            meta_node = next((c for p, c in z.walk(t[3]) if p.lower() == "meta/meta.xml"), None)
+            if meta_node is not None:
+                xml = z.read_file_bytes(meta_node).decode("utf-8", errors="ignore")
+                m = re.search(r"<title_id[^>]*>\s*([0-9a-fA-F]{16})\s*</title_id>", xml)
+                pc = re.search(r"<product_code[^>]*>\s*([^<\s]+)\s*</product_code>", xml)
+                tid = m.group(1).lower() if m else ""
+                pcode = pc.group(1).upper() if pc else ""
+                if tid or pcode:
+                    meta_ids[t[2]] = (tid + (" / " + pcode if pcode else "")).strip(" /")
+                if tid in wants or "WUP-P-CNFP" in pcode:
+                    cand.append(t)
+        if not cand:
+            # Fallback: if there is a single placeholder 0000000000000000_v* folder containing code/main.rpx
+            # and its meta.xml didn't report a different region's title ID, extract it and let recomp verify.
+            for t in ts:
+                if t[0] == "0000000000000000" and t[2] not in meta_ids:
+                    if any(p.lower() == "code/main.rpx" for p, _ in z.walk(t[3])):
+                        cand.append(t)
     if not cand:
-        found = ", ".join(t[2] for t in ts) or "none"
+        found = ", ".join(
+            f"{t[2]} (meta title_id={meta_ids[t[2]]})" if t[2] in meta_ids else t[2]
+            for t in ts
+        ) or "none"
         if len(sys.argv) <= 4:
             sys.exit(
                 "PAL (EUR, CNFP01) base game title 000500001f600b00 not found in the archive "
