@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **The game's echo and chorus:** the sounds that the Wii U game plays with reverb or chorus now have them. The decay time and levels are the game's own; the fine structure of the echo is a model, not a sample-exact copy.
+- **Black blocks in distant textures:** the second mip level of 195 textures in 69 levels was read 256 bytes off. It showed on the far island of `Fld_B2_EnemySpace`.
+- **Objects appeared late on first use:** the shader list of the release now has 2,203 recorded shaders instead of 1,184. The missing ones belonged mostly to the thing cards and to story scenes. They had to be compiled while playing, and were invisible until then.
+- **A rare crash while a level loads:** the game marks a file that another file depends on, without checking whether it was unloaded in the meantime.
+
 ## v1.0.2 — Bugfix Release
 
 - **Fixed a softlock when leaving a level in the middle of its story (#4):** **`+`** now returns to the World Map only where the Wii U game allows it, in levels that are already cleared. v1.0.1 had the condition the wrong way round: it allowed it in levels that were not cleared, and not in cleared ones.
