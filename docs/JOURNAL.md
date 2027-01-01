@@ -918,9 +918,19 @@ Verified NRO `43ed0a5` in handheld at stock clocks (`CPU 1020 MHz, GPU 384 MHz, 
 ### Every level loaded once, and the real Switch (2027-01-01) [Ryujinx] [console]
 
 - **268 levels:** 266 load and give control to Mario, or start their scene or battle, in Ryujinx (log/sweep1 with a picture of each of 197, log/leak2 for the rest). `Fld_V1_Theater` ended Ryujinx, and `Fld_Y2_Pitfall`, next in the list, was not reached; both ran on the console in the tour of 2026-12-29. Every level is entered with `map`, so as not cleared and out of the story's order: this is a test of loading, not of playing through.
-- **`Fld_V1_Theater` (open):** after 70 other levels in one run with the 100 % save, its script called an actor method (`02517774` to `02261B68`) with no actor: a read near guest address 0. It may come from entering it with `map`; a run that starts with this level is still to do (`local/leak.py` with `local/mt.txt`).
+- **`Fld_V1_Theater` (open):** after 70 other levels in one run with the 100 % save, its script called an actor method (`02517774` to `02261B68`) with no actor: a read near guest address 0. The command was `Hide` of a character that does not exist.
 - **Memory:** the run with a full-size picture for each level had no memory left after 134 levels. Without pictures a new level costs about 0.2 MiB, a level seen before nearly nothing (8 levels five times, 71 once); the image heap grows in 64 MiB steps to its limit of 384 MiB. So no leak that matters, and 524 MiB were still free at the end.
 - **The checking form with the hooks of v1.0.1** (`gen10c`) ran through the 197 levels with no failure.
 - **Console, handheld, stock clocks (log/console_iss4):** in the uncleared `Fld_RB_TowerTop` `+` does nothing, short `-` opens the menu and B closes it. The opening movie has the right colours at 30 fps in six pictures. 30.0 fps and GPU 22 to 33 ms in `Fld_TN_RedArea`, `Fld_RB_TowerTop`, `Fld_KP_KillerHangar`, `Fld_KP_PaintPlant` and `Fld_V1_MainSpace`, 17 to 29 fps only in the 5 seconds of a level change. The ink animations unpack. 4 shaders were compiled on the console (2.6 s): the shader cache has to be built again before a release.
 - **Not tested on the console:** the prompt of `+` in Port Prisma and in a cleared level (there is no save on it; passed in Ryujinx).
 - **Open, picture:** the far island of `Fld_B2_EnemySpace` has black and green blocks. Not compared with Cemu yet.
+
+### Release v1.0.2, and what is left to test (2027-01-01)
+
+Testing was stopped for the release, on the owner's word. v1.0.2 has the eight commits up to `16e0b87`. To do later:
+
+- **Island in `Fld_B2_EnemySpace` [Ryujinx]:** wrong at every visit, also right after the start; the same island is right in `Fld_B2_PrivateBeach`. The black parts are a checkerboard of texture tiles, in the island and in the shadow behind the cloud. Next: `local/seq.py` with `local/s3.txt` (a late picture and `dump`), once more with `WWHD_DK_FAST_DETILE=0`, then Cemu.
+- **`Fld_V1_Theater` with the 100 % save [Ryujinx]:** ends the game at every visit, with a new game it runs (also on the console). The levels' link table has `Fld_V1_Theater_A` for the time after the water is clean, so a finished game should never come to the plain one; probably a fault of `map`, not proven. Next: `local/s4.txt` puts the level's flags back first.
+- **Reverb and chorus:** on the local branch `reverb-untested`. The game only ever started `AXFXReverbHiExp` and `AXFXChorusExp`. Its own test passes; it was never built for the Switch or heard, and the tail's fine structure is a model, not the Wii U's.
+- **Not built as the normal `.nro`:** the last two code commits (`aa6215a`, `b3e257d`). `aa6215a` ran in the checking build; `b3e257d` changes only when the builder makes the shader cache again. The release's builder was not run from start to end.
+- **Console:** `+` in Port Prisma and in a cleared level.
