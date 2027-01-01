@@ -213,7 +213,10 @@ def main(argv=None):
             os.makedirs(sh_work, exist_ok=True)
             dksh_out = os.path.join(ROOT, "build", "shadercache_dksh.bin")
             sh_stamp_path = os.path.join(sh_work, ".stamp")
-            sh_stamp = sha256_file(sealed) + ":" + rpx_hash
+            # the translator's own sources as well: a cache of an older one has other shaders
+            translator = sorted(glob.glob(os.path.join(ROOT, "runtime", "third_party", "cemu", "Cafe", "HW", "Latte", "LegacyShaderDecompiler", "*.cpp"))
+                                + glob.glob(os.path.join(ROOT, "runtime", "src", "gfx", "deko", "glsl_convert.*")))
+            sh_stamp = ":".join([sha256_file(sealed), rpx_hash, *(sha256_file(f)[:8] for f in translator)])
             if os.path.isfile(dksh_out) and os.path.isfile(sh_stamp_path) and open(sh_stamp_path).read().strip() == sh_stamp:
                 print("  reusing existing %s (template & dump match)" % dksh_out, flush=True)
             else:
