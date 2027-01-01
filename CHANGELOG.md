@@ -4,6 +4,7 @@
 
 - **Fixed a softlock when leaving a level in the middle of its story (#4):** **`+`** now returns to the World Map only where the Wii U game allows it, in levels that are already cleared. v1.0.1 had the condition the wrong way round: it allowed it in levels that were not cleared, and not in cleared ones.
 - **The Game Menu no longer opens where the Wii U game forbids it:** short **`-`** is ignored during dialogue and in the scenes whose scripts switch the menu off.
+- **Missing paint animations:** the 14 `.7z` files in `content/ink` (Port Prisma's fountain, the paint of the Crimson Tower's ship, the waterfalls, splashes and faucets of Bowser's castle, and an attack of the last boss) were never unpacked, because the console's `lzma920` library was not implemented.
 
 ## v1.0.1 — Bugfix Release
 
