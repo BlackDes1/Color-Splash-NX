@@ -529,6 +529,10 @@ extern "C" void hook_0274A5EC(Cpu* c) {
     for (uint32_t i = 0; i < nmemb; i++) raw[i] = __builtin_bswap16(idx[i]);
 }
 
+// ---- resource loader: the game marks a file (r3) that another one (r31) depends on, without asking whether it still exists.
+// One that was unloaded meanwhile is address 0, which crashes. The mark goes to r31 then, which has it already.
+extern "C" void site_0211B8A8(Cpu* c) { if (!c->r[3]) c->r[3] = c->r[31]; }
+
 // ---- one screen: the game's own GamePad mode, where that picture has the whole game and the battle cards.
 // Also keep the title-screen TV/GamePad toggle icon (IconTvDrc) hidden and bypass its touch and Minus handlers
 // (addresses and idea from Project-Lumen-Etherion, tools/build_pmcs.py, MPL-2.0).

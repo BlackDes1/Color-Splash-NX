@@ -46,3 +46,4 @@
 @026299D4  # thing shop: update
 @02186944  # battle tutorial: r8 = the battle controls
 @024350F4  # movie sound: r10 = "stop"
+@0211B8A8  # resource loader: r3 = the file another one (r31) depends on, 0 if it was unloaded meanwhile
