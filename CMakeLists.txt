@@ -600,6 +600,11 @@ add_executable(os_time_test runtime/tools/os_time_test.cpp runtime/src/hle/os_ti
 target_include_directories(os_time_test PRIVATE runtime/src)
 target_compile_options(os_time_test PRIVATE -UNDEBUG)
 add_test(NAME os_time COMMAND os_time_test)
+
+# the echo and the chorus of the game's aux buses (runtime/src/hle/axfx_dsp.h)
+add_executable(axfx_test runtime/tools/axfx_test.cpp)
+target_compile_options(axfx_test PRIVATE -UNDEBUG)
+add_test(NAME axfx COMMAND axfx_test)
 # Lenzo's Picto Box test in converted GameCube saves (runtime/src/hle/picto_quest.h, #306)
 add_executable(picto_quest_test runtime/tools/picto_quest_test.cpp)
 target_include_directories(picto_quest_test PRIVATE runtime/src)
