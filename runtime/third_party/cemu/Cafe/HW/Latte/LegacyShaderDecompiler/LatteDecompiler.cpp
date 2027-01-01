@@ -1206,6 +1206,22 @@ void LatteDecompiler_DecompileGeometryShader(uint64 shaderBaseHash, uint32* cont
 	performanceMonitor.gpuTime_shaderCreate.endMeasuring();
 }
 
+// WWHD: Color Splash's wet paint (the thin film's colours) divides by the cube of the slope, which is 0 where the paint
+// is seen flat, and multiplies the result by that 0 again. It relies on the GPU's legacy multiplication (0 * inf = 0):
+// with IEEE multiplication black paint turned NaN, shown white. The film's constant 4560.0 is only in these (5 of 288 seen).
+static bool _isThinFilmPaint(const uint8* programData, uint32 programSize)
+{
+	constexpr uint32 kFilm = 0x458E8000;
+	for (uint32 i = 0; i + 4 <= programSize; i += 4)
+	{
+		uint32 word;
+		memcpy(&word, programData + i, 4);
+		if (word == kFilm)
+			return true;
+	}
+	return false;
+}
+
 void LatteDecompiler_DecompilePixelShader(uint64 shaderBaseHash, uint32* contextRegisters, uint8* programData, uint32 programSize, LatteDecompilerOptions& options, LatteDecompilerOutput_t* output)
 {
 	cemu_assert_debug((programSize & 3) == 0);
@@ -1213,6 +1229,7 @@ void LatteDecompiler_DecompilePixelShader(uint64 shaderBaseHash, uint32* context
 	// prepare decompiler context
 	LatteDecompilerShaderContext shaderContext = { 0 };
 	LatteDecompiler_InitContext(shaderContext, options, output, LatteConst::ShaderType::Pixel, shaderBaseHash, contextRegisters);
+	shaderContext.strictMul |= _isThinFilmPaint(programData, programSize);
 	shaderContext.contextRegisters = contextRegisters;
 	// prepare shader
 	LatteDecompilerShader* shader = new LatteDecompilerShader(LatteConst::ShaderType::Pixel);

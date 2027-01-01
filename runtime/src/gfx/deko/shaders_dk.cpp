@@ -91,7 +91,7 @@ const char* const kTransPath = cache_path("shadercache_dk_translations.bin");
 constexpr char kTransMagic[4] = {'W', 'D', 'T', '1'};
 // bump when the shader keys (gather_state, texture_state_hash, translate's keyFor), the decompiler's output or the
 // record layout change: a file of another version is started again
-constexpr uint32_t kTransVersion = 5;  // 5: Color Splash's loops and paper rules; (this fork, #37) 2: exact keys (variant_core), the exports mask in each record
+constexpr uint32_t kTransVersion = 6;  // 6: the paint's multiplication; 5: Color Splash's loops and paper rules; (this fork, #37) 2: exact keys (variant_core), the exports mask in each record
 const char* const kOfflinePath = cache_path("shadercache_dksh.bin");
 const char* const kLocalPath =
     cache_path(dksh_dual_issue()      ? "shadercache_dksh_local_dual.bin"
