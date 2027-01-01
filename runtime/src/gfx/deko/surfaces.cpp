@@ -102,8 +102,7 @@ GuestLayout& layout(Surface* s) {
                                                   Latte::MakeGX2TileMode(static_cast<Latte::E_HWTILEMODE>(s->tileMode)),
                                                   0, level, &g->info[level]);
             if (level == 0) g->address[0] = s->addr;
-            else if (level == 1) g->address[1] = s->mipAddr;
-            else {
+            else {  // level 1 too: its pointer carries the swizzle in its low bits while it is macro tiled
                 uint32_t address = 0, size = 0;
                 sint32 sub = 0;
                 LatteAddrLib::CalculateMipAndSliceAddr(s->addr, s->mipAddr, static_cast<Latte::E_GX2SURFFMT>(s->format),
