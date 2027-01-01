@@ -897,3 +897,11 @@ Verified NRO `43ed0a5` in handheld at stock clocks (`CPU 1020 MHz, GPU 384 MHz, 
   - **3x battle speed + damage numbers + 3x guard scaling + keep-cards + `WWHD_DK_HIDDEN_DRAWS=2` (`log/edge_battle_3x/edge3x.log`)**: 3-Goomba forest battle verified `battle speed 3x`, `CS_DAMAGE_NUMBERS on` (`18` dmg KO), 3x guard (`1500.0 ticks at 3x`, reduced hit to `1` dmg), `CS_KEEP_CARDS on` (`PNL_LINE_JUMP_100` kept), **`0 samples lost (check mode)`** across all 27 windows, locked **30.0 fps**, 0 shader compiles, 0 audio gaps.
   - **Morton boss battle at 2x speed + Hold-B talk skip + `WWHD_DK_HIDDEN_DRAWS=2` (`log/edge_boss_morton3/morton3.log`)**: `Fld_RB_TowerTop` doorway into Morton boss battle verified `CS_TALK_SKIP on`, `battle speed 2x`, `CS_BATTLE_INFO on` (`full HP 150` Morton, `full HP 12` Shy Guys, `PNL_HAMMER` `23-33`), **`0 samples lost (check mode)`** across all 31 windows, locked **30.0 fps**, 0 shader compiles, 0 audio gaps.
   - Console closed cleanly to HOME with `local/ini_a.ini` restored. Local `main` only (never pushed).
+
+
+### Issue #4: `+` left levels that were not cleared
+
+- The game's byte `[0x100B5EEC] + 0x60` means "this course is cleared" (`IsCourseCleared()`, `0253CF54`). The Wii U game switches the GamePad's World Map button (mask `0x100` of Mario's buttons) off in a level that is not cleared (`022B2028`), and its check `022B2734` asks for the byte again. v1.0.1's hook `@022B3830` tested the byte the wrong way round: `+` left uncleared levels, and did nothing in cleared ones.
+- The hook now gives `+` to `022B2734` as a press of that button, unless the button is switched off (also by the scripts' `DisableMapEscape`). No hook address changed, so the game code does not have to be recompiled.
+- Tested on the PC only: `cs_controls.cpp` linked with the game's recompiled check functions and a made-up game state, 7 cases. The old file fails 3 of them, the new one none. Not built as an `.nro` yet, not run in Ryujinx or on the console [not measured].
+- To do: `+` in Port Prisma (is the town "cleared"?), in a cleared level and in an uncleared one. `build/gen10` does not have the hooks of v1.0.1 (`022B3830`, `021EF380`); build with `win/nx_build.ps1 -Gen gen`, or run `win/recomp.ps1` first.

@@ -100,7 +100,8 @@ sdmc:/
 ## Controls & In-Game Settings
 
 - **Single-screen & controller-first:** boots directly into single-screen mode with Simple + Button Controls enabled.
-- **Game menu:** press **`+`** in levels and on the world map.
+- **Game menu:** short tap **`-`** in levels and on the world map.
+- **Back to the world map:** press **`+`** in a level you have cleared.
 - **Menus & shops:** Left Stick or D-pad moves the pointer, **`A`** touches/drags, **`ZL` / `ZR`** flip cards.
 - **Cut-out scissors:** **Right Stick** moves the scissors.
 - **On-screen pointer:** click the **Right Stick** to show or hide the pointer anywhere.

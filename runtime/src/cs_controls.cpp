@@ -4,7 +4,8 @@
 // Buttons for what the Wii U game does with the pen, so that a docked Switch reaches everything. The guest addresses,
 // the conditions and the idea are Project-Lumen-Etherion's (runtime/src/pmcs_controls.cpp, pmcs_shop.cpp,
 // tools/build_pmcs.py, MPL-2.0); the code sites are in tools/recomp/colorsplash/hooks.txt.
-//   Plus            opens the menu in a level and on the world map, and closes it
+//   Plus            in a level that is cleared: back to the world map; on the world map: opens the menu, and closes it
+//   short Minus     opens the menu in a level and on the world map, and closes it
 //   in the menu     left stick or d-pad moves a pointer, A touches (hold: drag), ZL / ZR turn over the cards
 //   thing shop      the same pointer
 //   anywhere        right stick click switches the pointer on and off, for a touch-only place this file does not know
@@ -24,12 +25,14 @@
 #include "overlay/extensions.h"
 
 extern "C" {
+void f_022B2734(Cpu*);
 void f_0231348C_orig(Cpu*);
 void f_024274C0(Cpu*);
 }
 
 namespace {
 constexpr float kWidth = 1280, kHeight = 720;  // the GamePad picture's own units
+constexpr uint32_t kWorldMapButton = 0x100;    // in the game's masks of the GamePad's buttons
 
 // from the game's main thread to the thread that reads the pad and back, in rendered frames
 std::atomic<uint64_t> g_menu_until{0}, g_worldmap_until{0}, g_world_seen{0}, g_world_until{0}, g_shop_until{0},
@@ -180,7 +183,16 @@ extern "C" void site_022B37CC(Cpu* c) {
 }
 extern "C" void site_022B3830(Cpu* c) {
     const uint64_t until = g_worldmap_until.exchange(0);
-    if (until && render::frame_count() <= until && field() == Field::Ready && !ld8(c->r[31] + 0x60)) c->r[3] = 1;
+    if (c->r[3] || !until || render::frame_count() > until || field() != Field::Ready) return;
+    const uint32_t mario = ld32(ld32(ld32(ld32(0x100B5EF0) + 0x0C)) + 4);
+    if (!mario || ld32(mario + 0xD18 + 0x20) & kWorldMapButton) return;  // the game has switched the button off
+    // Ask the game again with the button pressed. It refuses in a level that is not cleared: leaving in the middle of the
+    // story saves a state that the level cannot continue from (issue #4).
+    const uint32_t pressed = ld32(mario + 0xB44);
+    st32(mario + 0xB44, pressed | kWorldMapButton);
+    c->r[3] = c->r[31];
+    f_022B2734(c);
+    st32(mario + 0xB44, pressed);
 }
 void cscontrols::battle_card_tick() {
     const uint32_t p0 = ld32(0x100B5F60u);

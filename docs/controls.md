@@ -9,7 +9,7 @@ Color Splash NX is designed so the entire game can be played comfortably on a TV
 | Jump / confirm / touch (in pointer mode, hold to drag) | `A` |
 | Hammer / cancel / close Settings Overlay | `B` |
 | Paint / interact | `X` / `Y` (standard Wii U mapping) |
-| Return to World Map (in levels) / open menu (on world map) | `Plus (+)` |
+| Return to World Map (in levels you have cleared, as on the Wii U) / open menu (on world map) | `Plus (+)` |
 | Open / close the game's menu (levels & world map) | Short tap **`Minus (-)`** |
 | Flip cards in menus & shops | `ZL` / `ZR` |
 | Move scissors during cut-out sections | Right Stick |
