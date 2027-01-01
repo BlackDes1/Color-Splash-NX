@@ -25,6 +25,7 @@
 #include "overlay/extensions.h"
 
 extern "C" {
+void f_022B26E4(Cpu*);
 void f_022B2734(Cpu*);
 void f_0231348C_orig(Cpu*);
 void f_024274C0(Cpu*);
@@ -32,7 +33,6 @@ void f_024274C0(Cpu*);
 
 namespace {
 constexpr float kWidth = 1280, kHeight = 720;  // the GamePad picture's own units
-constexpr uint32_t kWorldMapButton = 0x100;    // in the game's masks of the GamePad's buttons
 
 // from the game's main thread to the thread that reads the pad and back, in rendered frames
 std::atomic<uint64_t> g_menu_until{0}, g_worldmap_until{0}, g_world_seen{0}, g_world_until{0}, g_shop_until{0},
@@ -176,24 +176,28 @@ void cscontrols::pad(uint32_t status) {
     touch(status, cx, cy);
 }
 
-// ---- the menu & world map: places that ask whether the pen is on "Open Menu" or "World Map". r3 = the answer
-extern "C" void site_022B37CC(Cpu* c) {
-    const uint64_t until = g_menu_until.exchange(0);
-    if (until && render::frame_count() <= until && field() == Field::Ready) c->r[3] = 1;
-}
-extern "C" void site_022B3830(Cpu* c) {
-    const uint64_t until = g_worldmap_until.exchange(0);
+// ---- the menu & world map: places that ask whether the pen is on "Open Menu" or "World Map". r3 = the answer, r31 = the level.
+// The button is given to the game's own check as a press of the GamePad's, and only while the game would take one: not in a
+// talk, not where a script has switched it off (DisableMenu, DisableMapEscape), and the world map only in a level that is
+// cleared. Leaving in the middle of the story saves a state that the level cannot continue from (issue #4).
+static void press_gamepad_button(Cpu* c, std::atomic<uint64_t>& requested, uint32_t button, void (*check)(Cpu*)) {
+    const uint64_t until = requested.load();
     if (c->r[3] || !until || render::frame_count() > until || field() != Field::Ready) return;
     const uint32_t mario = ld32(ld32(ld32(ld32(0x100B5EF0) + 0x0C)) + 4);
-    if (!mario || ld32(mario + 0xD18 + 0x20) & kWorldMapButton) return;  // the game has switched the button off
-    // Ask the game again with the button pressed. It refuses in a level that is not cleared: leaving in the middle of the
-    // story saves a state that the level cannot continue from (issue #4).
-    const uint32_t pressed = ld32(mario + 0xB44);
-    st32(mario + 0xB44, pressed | kWorldMapButton);
+    // +0xD18: Mario's buttons, there +0x14 the ones that are off in this frame; +0xC96 and +0xC97: the menu is off
+    if (!mario || ld32(mario + 0xD18 + 0x14) & button || ld16(mario + 0xC96)) return;
+    requested = 0;
+    // after a tap with the pen Mario stops in a pose of his own: the check wants its flag as well as the button
+    const uint32_t pose = ld32(mario + 0x97C), pressed = ld32(mario + 0xB44);
+    st32(mario + 0x97C, pose | 0x80);
+    st32(mario + 0xB44, pressed | button);
     c->r[3] = c->r[31];
-    f_022B2734(c);
+    check(c);
+    st32(mario + 0x97C, pose);
     st32(mario + 0xB44, pressed);
 }
+extern "C" void site_022B37CC(Cpu* c) { press_gamepad_button(c, g_menu_until, 0x80, f_022B26E4); }
+extern "C" void site_022B3830(Cpu* c) { press_gamepad_button(c, g_worldmap_until, 0x100, f_022B2734); }
 void cscontrols::battle_card_tick() {
     const uint32_t p0 = ld32(0x100B5F60u);
     const uint32_t p1 = p0 ? ld32(p0 + 0x10u) : 0;
