@@ -36,6 +36,14 @@ void f_0211CF98(Cpu*);
 void f_022035FC(Cpu*);
 void f_021348B0(Cpu*);
 void f_022122F4(Cpu*);
+void f_021F2390(Cpu*);
+void f_021F23A0(Cpu*);
+void f_021F243C(Cpu*);
+void f_021F2770(Cpu*);
+void f_021F27E8(Cpu*);
+void f_021F2BA8(Cpu*);
+void f_021F2C84(Cpu*);
+void f_021F6B4C(Cpu*);
 void f_02212524(Cpu*);
 void f_021EE78C(Cpu*);
 void f_02203648(Cpu*);
@@ -600,9 +608,22 @@ static void set_battle_speed() {
     applied = want;
 }
 
+// "event": a step of the game's own story list (data_evt_evtList, 690 of them), as the scripts' EventListSetup (0248728C):
+// the flags, cards and items a player has there. It takes some frames; `map` with the event's map and door comes after.
+static bool g_eventRuns = false;
+static void event_step(Cpu* c) {
+    if (!g_eventRuns) return;
+    GuestCalls g(c);
+    if (!g.call(f_021F243C, 0)) return;
+    g.call(f_021F27E8, 0);
+    g_eventRuns = false;
+    LOG("[gameplay] debug: event set up");
+}
+
 void frame(Cpu* c) {
     timed_requests();
     set_battle_speed();
+    event_step(c);
     if (!g_requested.load(std::memory_order_relaxed)) return;
     decltype(g_requests) todo;
     {
@@ -636,6 +657,15 @@ void frame(Cpu* c) {
             c->r[4] = strings;
             c->r[5] = uint32_t(atoi(b.c_str()));
             g.call(b.empty() ? f_022235DC : b == "off" ? f_022237A8 : f_02221750, ld32(0x100B5F58));
+        } else if (what == "event" && !g_eventRuns) {
+            g.call(f_021F2390, 0);
+            g.call(f_021F2C84, 0);
+            g.call(f_021F2BA8, 0);
+            if (const uint32_t event = g.call(f_021F2770, strings)) {
+                g.call(f_021F6B4C, event);
+                g.call(f_021F23A0, event);
+                g_eventRuns = true;
+            } else LOG("[gameplay] debug: no such event");
         } else if (what == "save") {  // as the scripts' Save (02457278)
             c->r[4] = 0;
             g.call(f_021EE78C, ld32(0x100B5F5C));
