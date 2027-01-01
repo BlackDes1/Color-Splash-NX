@@ -354,11 +354,16 @@ extern "C" void hook_02262F24(Cpu* c) {
 // ---- battle controls: the Wii U game starts with "Basic + Touch" and unlocks the others later. A docked Switch has no
 // touch screen, so a new save starts with the game's own button controls and the options menu offers all of them at once.
 // The addresses and the idea are Project-Lumen-Etherion's (tools/build_pmcs.py, MPL-2.0).
-extern "C" void site_021EF104(Cpu* c) { c->r[0] = 1; }
-extern "C" void site_021EF380(Cpu* c) {
-    if (c->r[0] != 0) return;
-    st32(c->r[12] + 8, 1);
+// An older options file (cf.bin) with "Basic + Touch" is changed once. Byte 5 of the file, which the game leaves 0, notes
+// that, so that a later choice of the player stays.
+extern "C" void site_021EF104(Cpu* c) {  // r31 the new file
+    st8(c->r[31] + 5, 1);
     c->r[0] = 1;
+}
+extern "C" void site_021EF380(Cpu* c) {  // r12 the file, r0 its battle controls
+    if (ld8(c->r[12] + 5)) return;
+    st8(c->r[12] + 5, 1);
+    if (c->r[0] == 0) st32(c->r[12] + 8, c->r[0] = 1);
 }
 extern "C" void site_0241D5E8(Cpu* c) { c->r[3] = 0; }
 extern "C" void site_0241DBDC(Cpu* c) { c->r[3] = 0; }
