@@ -1,6 +1,6 @@
 <h1 align=center>Color Splash NX</h1>
 
-<p align=center><b>Color Splash NX 1.0.3</b> · <a href="https://github.com/BlackDes1/Color-Splash-NX/releases/tag/v1.0.3">release</a> · <a href="INSTALL.md">install guide</a> · <a href="docs/building.md">build from source</a></p>
+<p align=center><b>Color Splash NX 1.0.4</b> · <a href="https://github.com/BlackDes1/Color-Splash-NX/releases/tag/v1.0.4">release</a> · <a href="INSTALL.md">install guide</a> · <a href="docs/building.md">build from source</a></p>
 
 <p align=center>Native Nintendo Switch (Atmosphère) port of Paper Mario: Color Splash (Wii U, PAL CNFP01) — static PowerPC-to-AArch64 recompilation and native deko3d rendering at locked 30 fps handheld.</p>
 
