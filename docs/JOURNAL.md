@@ -959,3 +959,28 @@ Testing was stopped for the release, on the owner's word. v1.0.2 has the eight c
 - **Echo:** `Fld_KP_ConveyorRoom` starts two reverbs. The "AX frame" thread takes 17 to 22 % of core 2, 16 to 19 % in the run of 2027-01-01 without echo. Nobody has listened to it yet.
 - **The Builder from start to end:** the Windows package of `4724573`, unpacked in an empty folder with a space in its name, with only the `.wua`: Python, toolchain, recompilation, build, shaders and SD folder in 29.5 minutes, exit 0. All 8,181 game files equal the extracted dump (SHA-1), the shader cache equals the tested one, the `.nro` differs in 51 bytes. Its `.nro` runs on the console (log/console_builder): `Fld_G1_ForestEntrance` and `Fld_TN_PortArea` at 30.0 fps, no shader compiled, no draw skipped.
 - **Not tested:** the Builder's window (the command line was used), its macOS and Linux versions, `.wux`/`.wud`; the prompt of `+` in Port Prisma and in a cleared level: the opening's scene was running, where `+` is rightly ignored, and the console has no save.
+
+### Project-Lumen-Etherion v1.0.2 to v1.5.0 and its open issues, against this port (2027-01-02) [Ryujinx]
+
+This port started from v1.0.1. What later versions have, and what became of it here:
+
+| Lumen | Here |
+|---|---|
+| White haze above 1x | Had it: at 1.5x the query of the sun counted 518,400 pixels instead of 230,400, and the top of the picture was 14 to 18 levels brighter. The count is divided by the scale squared now (`7749cbe`); the difference to 1x is 0.1 (log/hz10, hz15, hz15c). |
+| Buttons in Prisma Cardware and the museum | Were missing: A, X and Y did nothing there. Own code after Lumen's addresses (`cs_cards.cpp`). Two cards sold for 150 coins, one card given to the museum (log/shp). |
+| No `+` menu in cutscenes | Since v1.0.2 here. |
+| Save states, Restart button, RecompLauncher, NVIDIA and Linux fixes, 240 Hz | Not taken: parts of the PC and Android versions. A save state is the whole guest memory, about 1 GB. |
+| Title screen's GLSL error | Lumen's own regression. |
+| Shader decompiler's two changes | Tried, no effect on the haze, more GPU work and a new shader cache: reverted. |
+
+The four open issues of 2027-01-02:
+
+- **#13, no controls at "Too many cards! Drop one!":** had it. The script `as_item` opens the menu to choose (`024177B0`, menu `+0x26`) while the level is in state 11, and the pointer waited for states 29 and 30. B is refused in this mode, so only the finger or the right stick's click helped. The pointer now looks at `+0x25` to `+0x27` as well; the question "trash this card?" (`+0x438` of the page of cards) gets the buttons. Tested with 99 cards and the menu opened by the same function from a test line, not by squeezing a thing (log/dis): drag with the stick, hold A and Up, No, Yes, and the level goes on.
+- **#11, the menu stays shut after a cutscene:** not seen. Lumen asks that no talk handle is left and that all of Mario's action flags are 0; this port asks only the game's own masks. `local/menusweep.py` presses short `-` after the scene: 54 story events in 41 levels, Morton's scene and the anchor ship among them, open the menu (log/mnu to mnu4). Seven others did not within the time: five were still in a scene, with all of Mario's buttons off, and two were back at the title after a fall out of the level. The green Toad's scene after the fall of the bridge was not reached, a battle came first.
+- **#12 and #10:** the launcher on Linux and the frame rate of the monitor. Not here.
+
+The manual's green button in the menu (`?`) does nothing and does no harm: the Wii U's manual is not in the game's files.
+
+The checking form with the seven new hooks (`gen10c`, `build/check.nro`) ran buying, selling and the museum's list without a violation (log/chk); giving a card was only done in the normal form. Nothing of this entry ran on the console.
+
+A test trap: story events can save. The ending and `B3H_Dining_AfterOutSide` leave a save on the world map, and the next start waits there for a level that never comes.
