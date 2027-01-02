@@ -12,6 +12,7 @@ build recompiles the game from the player's own dump.
 | Path | Origin | License |
 |---|---|---|
 | everything not listed below | [ZeldaWWHDRecomp](https://github.com/ZeldaWWHDRecomp/ZeldaWWHDRecomp) (Lukas S and contributors), merged up to v0.2.2, and this fork's changes | MPL-2.0 (`LICENSE`) |
+| `runtime/src/cs_shortcuts.cpp`, `cs_card_upgrades.cpp`, `cs_card_shuffle.cpp`, `cs_card_shuffle_places.h`, `cs_card_piles.cpp` | [Paint Splash](https://github.com/SomeComputerGuy/paintsplash) (SomeComputerGuy), changed for this port | MPL-2.0 (`LICENSE`) |
 | `runtime/third_party/cemu/` | [Cemu](https://github.com/cemu-project/Cemu): GPU address library, shader decompiler, reference structures; `tools/wudextract.py`, `runtime/src/espresso_fp.c` and parts of the OS layer follow Cemu as noted in those files | MPL-2.0 (`runtime/third_party/cemu/LICENSE.txt`) |
 | `runtime/third_party/uam/` | [uam](https://github.com/devkitPro/uam) 1.1.0 at `5a5afc2` (fincs, devkitPro), with this repository's patches (`PATCHES.md`) | zlib for uam's own files, MIT for `mesa-imported/` (from Mesa) (`runtime/third_party/uam/LICENSE`) |
 | `runtime/third_party/imgui/` | [Dear ImGui](https://github.com/ocornut/imgui) v1.92.9b (Omar Cornut and contributors) | MIT |

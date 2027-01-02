@@ -86,7 +86,7 @@ Building and running go through a watcher: write `win/task.ps1`, create `win/tas
   save folder without `data00.bin`. The opening movie plays: `wait 40;press A;wait 128;shot b0`.
 - Commands for `-Play` and `win/live.txt`: `wait S`, `press BTN [ms]`, `stick L X Y ms`, `touch X Y [X2 Y2] [ms]`, `shot NAME` (window),
   `gshot NAME` (the game's picture), `raw CMD`, `lastlog`, `quit`.
-- `raw` commands of the debug server: `map Fld_X`, `card PNL_X`, `coin N`, `flag NAME [N or off]`, `save 0`, `weapon NAME DAMAGE`,
+- `raw` commands of the debug server: `map Fld_X`, `card PNL_X`, `item PNL_X DISTANCE`, `coin N`, `flag NAME [N or off]`, `save 0`, `weapon NAME DAMAGE`,
   `dump X Y ...` (draws that changed these pixels, with the constants they read). A wrong map or card name ends the game,
   and so does `map` from the world map.
 - A tool call ends after 180 s. Keep waits shorter; the task itself goes on.

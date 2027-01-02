@@ -57,3 +57,30 @@
 @02633C1C  # card shop: the text of a button (r27), before it is measured
 # the menu's "?" page, runtime/src/cs_help_page.cpp
 @0262FF9C  # a layout (r28) is made from its file (r4)
+# shorter waits and the red bonus room, runtime/src/cs_shortcuts.cpp (these and the ones below: addresses from Paint Splash)
+@025E97E4  # a text (r29) starts
+@025E983C  # r3 = what was read of it, r7 = its speed
+@025E8F54  # r7 = the voice of a letter
+@02440378  # title (r31): r11 = its step
+@0243FC80  # title: r3 = the pressed buttons
+@022C3DFC  # a new item (r30): f1 = its x
+# card upgrades, runtime/src/cs_card_upgrades.cpp
+022C76A4  # level: is there room for the card (r4)?
+@022C7868  # level: the card r3 goes into the deck
+@02623338  # card shop (r31): r21 = the pressed buttons
+@02623384  # card shop: r3 = there is room
+@025E92B8  # talk window (r29): r4 = its text
+@0262380C  # card shop: the text is closed
+# shuffled cards, runtime/src/cs_card_shuffle.cpp
+@02440204  # r3 = a save was loaded
+@021EF8FC  # r3 = the blocks of a level
+@021EF978  # r3 = its white spots
+# piles of battle cards, runtime/src/cs_card_piles.cpp
+@0242B9C8  # a hand of cards (r29) is laid out
+@0242B9CC  # and after it
+@02184D24  # battle (r31): the hand has moved
+@0242C180  # r11 = the chosen card
+@0242C9CC  # the cursor goes to a neighbour of the card r4
+0242C904  # which this does
+@02633C08  # a layout (r25) writes a text (r3)
+@02187F88  # the battle's interface is taken down

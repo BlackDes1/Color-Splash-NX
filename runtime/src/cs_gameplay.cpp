@@ -4,6 +4,7 @@
 // For tests, [dev] CS_...=0 / 1 in settings.ini overrides each one.
 #include "cs_gameplay.h"
 #include "cs_controls.h"
+#include "cs_options.h"
 
 #include <algorithm>
 #include <array>
@@ -12,6 +13,7 @@
 #include <cstring>
 #include <map>
 #include <mutex>
+#include <random>
 #include <string>
 #include <vector>
 
@@ -61,34 +63,15 @@ void f_021714C0_orig(Cpu*);
 void f_02120394_orig(Cpu*);
 void f_0243F9DC_orig(Cpu*);
 void f_0274A5EC_orig(Cpu*);
+void f_022C68B4(Cpu*);
 }
 extern uint32_t g_vpad_hold;  // hle/system_stubs.cpp
 
+using namespace csopt;
 namespace {
 constexpr uint32_t kBattleUi = 0x100B5F44;  // pointer to the battle interface; its card list is at +0x668
 constexpr uint32_t kVpadB = 0x4000;
 
-struct Switch {
-    const char* env;
-    const char* key;  // settings.ini key
-    bool default_on = false;
-    std::atomic<int> value{-1};
-    bool get() {
-        int v = value.load(std::memory_order_relaxed);
-        if (v >= 0) return v != 0;
-        std::string s;
-        if (const char* e = getenv(env); e && *e) v = atoi(e) != 0;
-        else if (key && hostui::get(key, s) && !s.empty()) v = atoi(s.c_str()) != 0;
-        else v = default_on ? 1 : 0;
-        value.store(v, std::memory_order_relaxed);
-        LOG("[gameplay] %s %s", env, v ? "on" : "off");
-        return v != 0;
-    }
-    void set(bool on) {
-        value.store(on, std::memory_order_relaxed);
-        if (key) hostui::set(key, on ? "1" : "0");
-    }
-};
 Switch g_flick{"CS_AUTO_FLICK", "gameAutoFlick", true};
 Switch g_talk{"CS_TALK_SKIP", "gameTalkSkip", true};
 Switch g_partner{"CS_BOSS_PARTNER_CARDS", "gameBossPartnerCards", true};
@@ -96,23 +79,6 @@ Switch g_one_shot{"CS_NO_BOSS_ONE_SHOT", "gameNoBossOneShot", true};
 Switch g_keep{"CS_KEEP_CARDS", "gameKeepCards", false};
 Switch g_numbers{"CS_DAMAGE_NUMBERS", "gameDamageNumbers", false};
 Switch g_info{"CS_BATTLE_INFO", "gameBattleInfo", false};
-
-// Game functions called from the middle of another one: every register comes back, and the calls get their own
-// stack below the interrupted function's frame.
-struct GuestCalls {
-    Cpu* c;
-    Cpu saved;
-    explicit GuestCalls(Cpu* cpu) : c(cpu), saved(*cpu) {
-        c->r[1] -= 0x40;
-        st32(c->r[1], saved.r[1]);
-    }
-    ~GuestCalls() { *c = saved; }
-    uint32_t call(void (*f)(Cpu*), uint32_t r3) {
-        c->r[3] = r3;
-        f(c);
-        return c->r[3];
-    }
-};
 
 bool boss_battle(Cpu* c) {
     GuestCalls g(c);
@@ -609,7 +575,7 @@ static void set_battle_speed() {
         const uint32_t now = !commands ? 0 : cards ? 1 : 2 + open;  // no battle, cards, scene (+ command)
         if (now != before) LOG("[gameplay] part %u took %u frames, now part %u", before, frame - last, now), before = now, last = frame;
     }
-    const int want = commands && !cards && open <= 1 ? battle_speed() : 1;
+    const int want = csshortcuts::cards_move() ? 3 : commands && !cards && open <= 1 ? battle_speed() : 1;
     if (!clock || want == applied) return;
     st32(clock + 0xB4, f32_as_u32(float(want)));
     applied = want;
@@ -629,6 +595,7 @@ static void event_step(Cpu* c) {
 
 void frame(Cpu* c) {
     timed_requests();
+    csshortcuts::frame(c);
     set_battle_speed();
     event_step(c);
     if (!g_requested.load(std::memory_order_relaxed)) return;
@@ -673,6 +640,20 @@ void frame(Cpu* c) {
                 g.call(f_021F23A0, event);
                 g_eventRuns = true;
             } else LOG("[gameplay] debug: no such event");
+        } else if (what == "item") {  // as the scripts' item Entry (025491B0), also where their DisableDropItem is in force
+            const uint32_t players = ld32(0x100B5EF0), first = players ? ld32(ld32(players + 0xC)) : 0, mario = first ? ld32(first + 4) : 0;
+            const uint32_t item = g.call(f_02203648, g.call(f_022035FC, strings)), items = ld32(0x100B5F18), off = ld8(items + 0x84);
+            const uint32_t want = strings + 0x80;  // +4 a name, +8 the item, +0xC its place
+            if (!mario || !item) continue;
+            memset(mem::ptr(want), 0, 0x44);
+            st32(want + 4, ld32(item)), st32(want + 8, ld32(item));  // the item keeps the pointer
+            for (uint32_t i = 0; i < 3; i++) stf32(want + 0xC + 4 * i, ldf32(mario + 0x288 + 4 * i) + (i ? 0 : atof(b.c_str())));
+            st32(want + 0x20, ~0u), st32(want + 0x2C, 1), st8(want + 0x40, 1);
+            st8(items + 0x84, 0);
+            c->r[4] = items;
+            c->r[5] = want;
+            g.call(f_022C68B4, strings + 0xE0);
+            st8(items + 0x84, uint8_t(off));
         } else if (what == "save") {  // as the scripts' Save (02457278)
             c->r[4] = 0;
             g.call(f_021EE78C, ld32(0x100B5F5C));
@@ -712,6 +693,30 @@ void add_menu_tab() {
         if (overlay::widgets::check("Card damage and enemy HP", g_info.get(), &v)) g_info.set(v);
         overlay::widgets::help("Card descriptions list the damage of the fully painted card, from the first hit or a plain "
                                "one to the best timing. The name of a targeted enemy lists its full HP.");
+        if (overlay::widgets::check("Faster battle card menu", g_fast_cards.get(), &v)) g_fast_cards.set(v);
+        overlay::widgets::help("The cards and panels come and go in less than half the time. Choosing and painting keep their speed.");
+        if (overlay::widgets::check("Equal battle cards on one pile", g_piles.get(), &v)) g_piles.set(v);
+        overlay::widgets::help("Equal cards lie on one pile that shows how many there are.");
+        if (overlay::widgets::check("Card upgrades", g_upgrades.get(), &v)) g_upgrades.set(v);
+        overlay::widgets::help("With 99 cards, a better card takes the place of its weakest weaker version. The card shop asks first "
+                               "and pays for the old card.");
+        if (overlay::widgets::check("Instant text", g_instant_text.get(), &v)) g_instant_text.set(v);
+        overlay::widgets::help("A page of text appears at once.");
+        if (overlay::widgets::check("A skips the title animation", g_title_skip.get(), &v)) g_title_skip.set(v);
+        overlay::widgets::help("The first press goes straight to \"Press A\", the next one starts the game.");
+        if (overlay::widgets::check("Shuffled cards in a new game", g_shuffle.get(), &v)) g_shuffle.set(v);
+        overlay::widgets::help("For a new game, the battle cards in the white spots and blocks of the levels change places by a number. "
+                               "The same number puts them in the same places. The save keeps it, and a game that has begun does not change.");
+        if (g_shuffle.get()) {
+            ImGui::Text("Number for a new game: %04d", csshuffle::number());
+            static constexpr struct { const char* label; int by; } kSteps[] = {{"-1000", -1000}, {"-100", -100}, {"-10", -10}, {"-1", -1}, {"+1", 1}, {"+10", 10}, {"+100", 100}, {"+1000", 1000}};
+            for (const auto& step : kSteps) {
+                if (ImGui::Button(step.label)) csshuffle::set_number(csshuffle::number() + step.by);
+                ImGui::SameLine();
+            }
+            if (ImGui::Button("Random")) csshuffle::set_number(int(std::random_device{}() % csshuffle::kNumbers));
+        }
+        if (const int game = csshuffle::of_this_game()) ImGui::Text("This game has shuffled cards, number %04d.", game - 1);
         ImGui::TextUnformatted("Battle speed");
         for (int speed = 1; speed <= 3; speed++) {
             ImGui::SameLine();

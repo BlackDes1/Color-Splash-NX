@@ -514,6 +514,7 @@ void start() {
                                      std::pair{"coin", "coin N                 set the coins"},
                                      std::pair{"flag", "flag NAME [N | off]    a story flag on or off, or a story counter (GS_...) to N"},
                                      std::pair{"save", "save 0                 the game saves now"},
+                                     std::pair{"item", "item ID X              (test) an item X to the right of Mario, for example PNL_JUMP 3"},
                                      std::pair{"weapon", "weapon NAME DAMAGE     (test) an attack's damage, for example MTN_ATTACK 999"},
                                      std::pair{"event", "event NAME             (test) the story as it is at this step of the game's list"}})
         debugsrv::add_command(name, help, [what = std::string(name)](const debugsrv::Args& a) {

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **New options in the Gameplay tab, from [Paint Splash](https://github.com/SomeComputerGuy/paintsplash) by SomeComputerGuy.** All are off until you switch them on, except the title.
+  - **Faster battle card menu:** the cards and panels come and go in less than half the time.
+  - **Equal battle cards on one pile**, which shows how many there are.
+  - **Card upgrades:** with 99 cards, a better card replaces its weaker version. The card shop asks first and pays for the old card.
+  - **Instant text:** a page of text appears at once.
+  - **Shuffled cards in a new game:** the battle cards in the levels change places by a number. The same number puts them in the same places, and the save keeps it.
+  - **A skips the title animation** (on).
+- **Cards won in the red bonus room land side by side** instead of on top of each other.
 - **The menu's `?` page shows your console instead of the Wii U GamePad:** a handheld in handheld mode, a controller on the TV. The lines end at the Switch's buttons, and the page now also names **`-`** (menu), **`+`** (World Map, where the game allows it) and the right stick (scissors), in all eight languages. The green button of the Wii U's electronic manual, which the game's files do not contain, is gone. After docking or undocking, the picture changes when the menu is opened again.
 
 ## v1.0.4 — Bugfix Release
