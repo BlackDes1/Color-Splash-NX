@@ -26,7 +26,7 @@ builder\build-windows.bat --game-dir "C:\path\to\ColorSplash" --out build\sd
 
 ## Common Options
 - `--wua GAME.wua` / `--image GAME.wux` — extract from a Cemu archive or disc image instead of `--game-dir`.
-- `--no-shaders` — skip automatic offline Switch GPU shader cache compilation (by default, the builder extracts and precompiles all 2,014 game shader programs — 3,316 Switch GPU shaders — from your dump into `shadercache_dksh.bin` using the code-free sealed template, loaded at startup so there is no shader stutter while playing).
+- `--no-shaders` — skip automatic offline Switch GPU shader cache compilation (by default, the builder extracts and precompiles all 2,014 game shader programs — 4,028 Switch GPU shaders — from your dump into `shadercache_dksh.bin` using the code-free sealed template, loaded at startup so there is no shader stutter while playing).
 - `--shaders FILE` — override with a custom `shadercache_gl.bin` or prebuilt `shadercache_dksh.bin`.
 - `--no-movies` — build without GPL FFmpeg movie decoding (the opening movie is skipped).
 - `--jobs N` — parallel compile jobs (default: half of CPU cores).
