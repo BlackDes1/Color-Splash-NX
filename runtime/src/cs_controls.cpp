@@ -42,6 +42,7 @@ std::atomic<int> g_turn{0};             // ZL / ZR in the menu
 std::atomic<uint32_t> g_scissors{0};    // where the scissors are: 0, or pack()
 std::atomic<uint32_t> g_pointer{0};     // for the drawing: 0 = hidden, or pack(); bit 30 = touching
 bool g_card_hand = false, g_stroke = false;  // main thread only
+uint32_t g_menu_cards = 0;                   // the menu's page of cards, while the menu is open; main thread only
 
 uint32_t pack(float x, float y) { return 0x80000000u | uint32_t(y) << 12 | uint32_t(x); }
 float px(uint32_t p) { return float(p & 0xFFF); }
@@ -109,7 +110,10 @@ void cscontrols::pad(uint32_t status) {
 
     const uint32_t menu = ld32(0x100B5F6C);
     if (g_world_menu && (!menu || !ld32(menu) || !ld8(menu + 0x24))) g_world_menu = false;
-    const bool in_menu = menu && ld32(menu) == 2 && (where == Field::Menu || g_world_menu);
+    // +0x25 to +0x27: a script opened it for a choice, as when a 100th card must take another one's place
+    const bool in_menu = menu && ld32(menu) == 2 && (where == Field::Menu || g_world_menu || ld32(menu + 0x24) & 0xFFFFFF);
+    if (!in_menu) g_menu_cards = 0;
+    const bool question = g_menu_cards && ld8(g_menu_cards + 0x438);  // "trash this card?" takes the d-pad, A and B
 
     if (in_menu) {  // Plus or short Minus leaves the menu as B does
         for (uint32_t at : {0u, 4u, 8u})
@@ -140,7 +144,7 @@ void cscontrols::pad(uint32_t status) {
     }
     const float dt = float(std::min<uint64_t>(frame - last, 3));
     g_turn = 0;
-    if ((in_menu || everywhere || frame <= g_shop_until.load() || frame <= g_battle_touch_until.load()) && !finger) {
+    if (((in_menu && !question) || everywhere || frame <= g_shop_until.load() || frame <= g_battle_touch_until.load()) && !finger) {
         if (!shown) x = in_menu ? 658 : 640, y = in_menu ? 46 : 360, repeat = 0;
         shown = true;
         last = frame;
@@ -148,6 +152,7 @@ void cscontrols::pad(uint32_t status) {
         if (!(held & kA)) waking = false;  // an A that only brings the pointer back does not touch where nobody saw it
         const int dx = !!(held & kRight) - !!(held & kLeft), dy = !!(held & kDown) - !!(held & kUp);
         if (!dx && !dy) repeat = 0;
+        else if (!repeat && in_menu && dy < 0 && y > 100 && held & kA) x = 1208, y = 200;  // a dragged card: to the trash can
         else if (!repeat && in_menu) jump(x, y, dx, dy), repeat = frame + 15;
         else if (frame >= repeat) x += dt * 8 * dx, y += dt * 8 * dy;
         const float lx = ldf32(status + 0x0C), ly = ldf32(status + 0x10), step = stick(lx, ly, 20.f * dt);
@@ -162,7 +167,7 @@ void cscontrols::pad(uint32_t status) {
         g_pointer = finger_last ? 0 : pack(x, y) | (down ? 0x40000000u : 0);
         return;
     }
-    if (!finger) shown = false;
+    if (!finger && !question) shown = false;
     g_pointer = 0;
 
     // the scissors follow the pen: put it a little ahead of them
@@ -224,6 +229,7 @@ extern "C" void site_0265D980(Cpu*) {  // the world map's menu opens
 
 // ---- the menu's cards: r31 + 0x18 the hand; 024274C0 (hand, card, 1) selects as the d-pad does in battle
 extern "C" void site_0241F58C(Cpu* c) {
+    g_menu_cards = c->r[31];
     static int previous = 0;
     static uint64_t next = 0;
     const int turn = g_turn.load();

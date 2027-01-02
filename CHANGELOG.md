@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **Selling at Prisma Cardware and giving cards to the museum work with buttons.** Until now both needed the touchscreen, so they could not be used on a TV. The buttons are in [docs/controls.md](docs/controls.md). From Project-Lumen-Etherion v1.0.2 to v1.5.0.
+- **"Too many cards! Drop one!" can be answered without the touchscreen:** with 99 cards, a new card opened the menu, but no pointer appeared, and the menu cannot be left without dropping a card (Project-Lumen-Etherion's issue #13).
 
 ## v1.0.3 — Bugfix Release
 

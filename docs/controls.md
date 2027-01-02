@@ -24,6 +24,7 @@ Color Splash NX is designed so the entire game can be played comfortably on a TV
 ## Shops, Museum & Card Menu Without Touchscreen
 - **Selling cards at Prisma Cardware:** D-Pad or Left Stick chooses a card, `L` / `R` skip several. `A` puts it on the counter, `B` takes the last one back (nothing on the counter: leave), `Plus` or `X` sells, `Y` sorts.
 - **Giving cards to the museum:** the same choice; `A` puts the card into the frame and, once it is there, paints it; `B` takes it back or leaves. The museum's lists show the touch pointer.
+- **Trash a card, also when a 100th card is found ("Too many cards! Drop one!"):** the menu shows the touch pointer. Put it on the card, hold `A`, press Up on the D-Pad (or move the Left Stick to the trash can), release `A`, and answer with the D-Pad and `A`.
 
 ## Handheld Touchscreen
 - In handheld mode, touching the Switch screen works directly as the Wii U GamePad touchscreen at any time (cards, painting, cut-outs, menus, shops) alongside buttons.
