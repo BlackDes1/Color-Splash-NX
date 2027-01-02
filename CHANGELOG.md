@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.0.3 — Bugfix Release
 
 - **The game's echo and chorus:** the sounds that the Wii U game plays with reverb or chorus now have them. The decay time and levels are the game's own; the fine structure of the echo is a model, not a sample-exact copy.
 - **Black blocks in distant textures:** the second mip level of 195 textures in 69 levels was read 256 bytes off. It showed on the far island of `Fld_B2_EnemySpace`.
