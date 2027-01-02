@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.1.0 — New Gameplay Options
 
 - **New options in the Gameplay tab, from [Paint Splash](https://github.com/SomeComputerGuy/paintsplash) by SomeComputerGuy.** All are off until you switch them on, except the title.
   - **Faster battle card menu:** the cards and panels come and go in less than half the time.
