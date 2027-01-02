@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.2.0 — Choose Your Target
 
 - **New option "Choose the enemy to attack"** in the Gameplay tab (off at first): while you choose cards, the Right Stick moves the mark to another enemy, and each card attacks the enemy that was marked when you put it down.
 
