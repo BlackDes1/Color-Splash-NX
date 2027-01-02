@@ -981,6 +981,8 @@ The four open issues of 2027-01-02:
 
 The manual's green button in the menu (`?`) does nothing and does no harm: the Wii U's manual is not in the game's files.
 
-The checking form with the seven new hooks (`gen10c`, `build/check.nro`) ran buying, selling and the museum's list without a violation (log/chk); giving a card was only done in the normal form. Nothing of this entry ran on the console.
+The checking form with the seven new hooks (`gen10c`, `build/check.nro`) ran buying, selling and the museum's list without a violation (log/chk); giving a card was only done in the normal form. On the console only the run below.
 
 A test trap: story events can save. The ending and `B3H_Dining_AfterOutSide` leave a save on the world map, and the next start waits there for a level that never comes.
+
+**Console, handheld, stock clocks, v1.0.4's code (log/console_v104) [console]:** selling in `Fld_TN_Shop` with buttons (two cards on the counter, one taken back, one sold, 5000 to 5003 coins) and a card trashed from the menu with A, Up and the question by D-pad and A. 30 fps in all pictures. Not run there: the museum, the menu opened at 99 cards, a resolution above 1x.
