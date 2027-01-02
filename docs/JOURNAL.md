@@ -1014,8 +1014,17 @@ Paint Splash (MPL-2.0) is a port for PC and other systems of the same game. Its 
 - **Shuffled cards:** the number is in two flags that the game never reads. 42 was still 42 after saving, a restart with the option off and another number, and loading.
 - **Title:** A during the brown picture goes to the finished title; "Press A" and the demo after it come as before.
 
-Not tested: Battle Spin, Kamek and a battle that ends with piles; the same number in Paint Splash itself; the console, so the gain on a Switch is not measured.
+Not tested: Battle Spin, Kamek and a battle that ends with piles; the same number in Paint Splash itself.
 
 The checking form with the new hooks (`gen10c`, `build/check.nro`) ran the title, the fountain scene, a battle turn with piles, the shop's trade, the red bonus room and level loads without a violation (log/chk). A card picked up in a level with a full deck was only seen in the normal form.
 
 Two traps: `peek` in the first ten seconds after the start ends the game in Ryujinx, because the game's memory is not there yet. Cards given by `card` during a battle go into the hand and are gone after it.
+
+**Console, handheld, stock clocks (log/console_shortcuts) [console]:** two runs in German.
+
+- The first A during the brown title gave the finished title within a second, the second one started the game.
+- Cards and panels moved for 53 frames at the start of a turn, 6 and 6 when a card is chosen and painted, 11 after "Done Painting" and 25 at the next turn. With the option switched off in the menu during the battle: 16, 17, 28 and 54. The game held 30.0 fps in the battle, so the next turn comes 1.0 s earlier. The start of a turn with the option off was not measured there (112 in Ryujinx).
+- Piles of 4 and 4 cards, then 3, then 2. The shop's text was there 0.3 s after A, and its trade with 99 cards went from 500 to 483 coins (+3, -20).
+- Number 42 filled 6 places, as in Ryujinx.
+
+Not run there: an upgrade picked up in a level, the red bonus room, the shuffled cards after a save. A timed `CS_AT` counts frames, and loading has fewer of them: commands for second 86 came about 15 s late.
