@@ -1001,3 +1001,21 @@ What the tests found (log/help):
 The checking form with the new hook opened the page twice without a violation (log/chk).
 
 Seen: handheld and docked, English, German and Russian, the page opened three times in a row, the settings dialog from it, a press on the book's old place (nothing happens). The World Map label was switched on by writing the game's flag, not by standing in a cleared level. Not seen: the page before the hint and the cut-out are learned, docking while the game runs, the console.
+
+### Seven features of Paint Splash (2027-01-02) [Ryujinx]
+
+Paint Splash (MPL-2.0) is a port for PC and other systems of the same game. Its addresses are the USA version's; the European ones are in `hooks.txt`. Its `bla import.X` replaces an instruction, so most of our sites stand one instruction later.
+
+- **Faster battle card menu:** measured frames in which cards and panels move, off and on: start of the turn 112 and 54, cards away 17 and 6, panel away 17 and 6, after "Done Painting" 29 and 11, next turn 54 and 26. Paint Splash makes whole game steps without a picture. Here that made it slower (4001 to 4858 ms), because a step costs as much as it saves. Instead the turn (`02173098`) and the interface (`02185B8C`) are updated three times in a frame, the battle's clock runs at three times the speed, and so do the interface's seven layouts (track `+0x68` is the speed of an animation). Each of the three alone helps only some of the waits.
+- **Piles:** choosing, B, painting, attacking, Y to sort, 51 and 48 equal cards, and the count going down over three turns.
+- **Card upgrades:** in the shop a painted Jump for a plain one (question, No, Yes, 3 coins), and an equal card is refused. In the forest a Big Hammer from a block took the place of a Hammer. `0x100B5F44` stays set after a battle; the battle's own flag is `[0x100B5F40]+0x15`.
+- **Red bonus room:** three cards made for the same place by the debug command `item` were put at 0, 4.5 and -4.5. Not seen with cards won in the room.
+- **Instant text:** the scene at the fountain, battle talk and questions.
+- **Shuffled cards:** the number is in two flags that the game never reads. 42 was still 42 after saving, a restart with the option off and another number, and loading.
+- **Title:** A during the brown picture goes to the finished title; "Press A" and the demo after it come as before.
+
+Not tested: Battle Spin, Kamek and a battle that ends with piles; the same number in Paint Splash itself; the console, so the gain on a Switch is not measured.
+
+The checking form with the new hooks (`gen10c`, `build/check.nro`) ran the title, the fountain scene, a battle turn with piles, the shop's trade, the red bonus room and level loads without a violation (log/chk). A card picked up in a level with a full deck was only seen in the normal form.
+
+Two traps: `peek` in the first ten seconds after the start ends the game in Ryujinx, because the game's memory is not there yet. Cards given by `card` during a battle go into the hand and are gone after it.
