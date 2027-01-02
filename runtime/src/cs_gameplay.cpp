@@ -596,6 +596,7 @@ static void event_step(Cpu* c) {
 void frame(Cpu* c) {
     timed_requests();
     csshortcuts::frame(c);
+    cstarget::frame();
     set_battle_speed();
     event_step(c);
     if (!g_requested.load(std::memory_order_relaxed)) return;
@@ -697,6 +698,9 @@ void add_menu_tab() {
         overlay::widgets::help("The cards and panels come and go in less than half the time. Choosing and painting keep their speed.");
         if (overlay::widgets::check("Equal battle cards on one pile", g_piles.get(), &v)) g_piles.set(v);
         overlay::widgets::help("Equal cards lie on one pile that shows how many there are.");
+        if (overlay::widgets::check("Choose the enemy to attack", g_choose_enemy.get(), &v)) g_choose_enemy.set(v);
+        overlay::widgets::help("While you choose cards, the Right Stick moves the mark to another enemy. Each card attacks the enemy "
+                               "that was marked when you put it down.");
         if (overlay::widgets::check("Card upgrades", g_upgrades.get(), &v)) g_upgrades.set(v);
         overlay::widgets::help("With 99 cards, a better card takes the place of its weakest weaker version. The card shop asks first "
                                "and pays for the old card.");

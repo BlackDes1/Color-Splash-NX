@@ -18,6 +18,7 @@ Color Splash NX is designed so the entire game can be played comfortably on a TV
 
 ## Battle Controls Without Touchscreen
 - **Simple + Button Controls** are enabled from the start (no touchscreen needed to select, paint, or play cards).
+- **Choosing the enemy** (option "Choose the enemy to attack" in the Gameplay tab): push the Right Stick left or right while you choose cards. The next cards attack the marked enemy until you move the mark again.
 - **Automatic card flick** skips the mandatory GamePad touch-flick gesture after confirming cards.
 - **Card paint + Left Stick Down fix:** pushing the left stick down to play a painted card keeps its paint intact instead of wiping it.
 

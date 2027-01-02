@@ -18,6 +18,7 @@ Switch g_instant_text{"CS_INSTANT_TEXT", "gameInstantText"};
 Switch g_shuffle{"CS_SHUFFLE_CARDS", "gameShuffleCards"};
 Switch g_piles{"CS_CARD_PILES", "gameCardPiles"};
 Switch g_title_skip{"CS_TITLE_SKIP", "gameTitleSkip", true};
+Switch g_choose_enemy{"CS_CHOOSE_ENEMY", "gameChooseEnemy"};
 }  // namespace csopt
 using namespace csopt;
 

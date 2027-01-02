@@ -295,6 +295,7 @@ extern "C" void site_02430CD4(Cpu* c) { splash_y(c); }
 extern "C" void site_02431098(Cpu* c) { splash_x(c); }
 extern "C" void site_024310AC(Cpu* c) { splash_y(c); }
 
+bool cscontrols::pointer_shown() { return g_pointer.load(std::memory_order_relaxed) != 0; }
 void cscontrols::show_pointer() { g_shop_until = render::frame_count() + 3; }
 
 // ---- the thing shop's update (r31): states 30 to 91 are its list and its question

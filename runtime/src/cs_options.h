@@ -29,7 +29,7 @@ struct Switch {
         if (key) hostui::set(key, on ? "1" : "0");
     }
 };
-extern Switch g_fast_cards, g_upgrades, g_instant_text, g_shuffle, g_piles, g_title_skip;  // cs_shortcuts.cpp
+extern Switch g_fast_cards, g_upgrades, g_instant_text, g_shuffle, g_piles, g_title_skip, g_choose_enemy;  // cs_shortcuts.cpp
 
 // Game functions called from the middle of another one: every register comes back, and the calls get their own
 // stack below the interrupted function's frame.
@@ -57,6 +57,9 @@ constexpr int kNumbers = 10000;
 int number();
 void set_number(int number);
 int of_this_game();  // the number of the game that is played + 1, 0: not shuffled
+}
+namespace cstarget {
+void frame();  // between two frames: the right stick
 }
 namespace csshortcuts {
 void frame(Cpu* c);  // between two frames

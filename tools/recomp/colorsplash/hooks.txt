@@ -75,6 +75,11 @@
 @02440204  # r3 = a save was loaded
 @021EF8FC  # r3 = the blocks of a level
 @021EF978  # r3 = its white spots
+# choosing the enemy, runtime/src/cs_target.cpp
+0213A364  # which target of the attack (r3) has the number r4 + r5?
+02188130  # battle's interface (r3): one more card is put down
+02188334  # the card r4 is taken back
+0218811C  # no card is put down
 # piles of battle cards, runtime/src/cs_card_piles.cpp
 @0242B9C8  # a hand of cards (r29) is laid out
 @0242B9CC  # and after it

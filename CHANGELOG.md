@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **New option "Choose the enemy to attack"** in the Gameplay tab (off at first): while you choose cards, the Right Stick moves the mark to another enemy, and each card attacks the enemy that was marked when you put it down.
+
 ## v1.1.0 — New Gameplay Options
 
 - **New options in the Gameplay tab, from [Paint Splash](https://github.com/SomeComputerGuy/paintsplash) by SomeComputerGuy.** All are off until you switch them on, except the title.

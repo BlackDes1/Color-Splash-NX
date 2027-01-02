@@ -1028,3 +1028,13 @@ Two traps: `peek` in the first ten seconds after the start ends the game in Ryuj
 - Number 42 filled 6 places, as in Ryujinx.
 
 Not run there: an upgrade picked up in a level, the red bonus room, the shuffled cards after a save. A timed `CS_AT` counts frames, and loading has fewer of them: commands for second 86 came about 15 s late.
+
+### Choosing the enemy to attack (2027-01-02) [Ryujinx]
+
+Each card that is put down has a target number (interface `+0x74 + 0x3C * i`), which `02188130` counts up. `0213A364` finds the target of an attack (`+0x128`, `0x98` bytes each, number at `+0x8C`) with that number. It is used for the mark while the cards are chosen and for the attack itself, so `cs_target.cpp` changes the answer there. A card keeps the handles of its enemy, not the number: the numbers move up when an enemy falls.
+
+The game marks the enemy only when another card is selected. The card page's `+0x2C34` holds the item it was done for; -1 there makes the game do it again after the stick was pushed.
+
+Seen against three Goombas: the mark to the second and third, around the end and back; a hammer on the third, a jump on the second; a card taken back with B; two cards, the left Goomba falls to the first and the second still hits the right one; an "x2" jump whose enemy has fallen goes on to the others by the game's own count; a card without a target (Roy) ignores the stick. Flowers and other cards for all enemies mark and hit all, as before. The checking form ran a battle with the new hooks without a violation (log/chk).
+
+Not tested: bosses with several parts, the menu's touch-only battle controls, the console (it did not answer on the network).

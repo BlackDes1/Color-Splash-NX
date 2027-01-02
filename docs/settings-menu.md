@@ -11,6 +11,7 @@
   - *Faster battle card menu:* the cards and panels come and go in less than half the time.
   - *Equal battle cards on one pile:* the pile shows how many there are.
   - *Card upgrades:* with 99 cards, a better card takes the place of its weakest weaker version, in the levels and in the card shop.
+  - *Choose the enemy to attack:* (this port's own) while you choose cards, the Right Stick moves the mark to another enemy. Each card attacks the enemy that was marked when you put it down.
   - *Instant text:* a page of text appears at once.
   - *A skips the title animation:* the first press goes to "Press A", the next one starts the game.
   - *Shuffled cards in a new game:* choose a number from 0 to 9999 before you start a new game. A game that has begun keeps its number.
