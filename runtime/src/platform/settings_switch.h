@@ -18,7 +18,7 @@ std::string gpu_profile_status();
 
 // Picture profiles, one per mode (as SwitchWaker's [handheld]/[docked] options): the internal resolution and
 // dynamic resolution. The active mode's profile applies by itself on dock / undock. Defaults: handheld 1x
-// (1280x720), docked 1.5x (1920x1080), dynamic resolution on in both.
+// (1280x720), docked 1x as well, dynamic resolution on in both.
 enum Mode : int { kHandheld, kDocked, kModes };
 const char* mode_label(int m);    // "Handheld" / "Docked"
 int active_mode();
