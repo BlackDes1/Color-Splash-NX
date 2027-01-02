@@ -2470,7 +2470,7 @@ void draw_impl(const uint32_t* r, uint32_t prim, uint32_t count, uint32_t indexT
         dkCmdBufBarrier(R.cmd, DkBarrier_None, DkInvalidateFlags_Shader);
     }
     const uint32_t query = r[pmcs::queryReg];  // Color Splash: the draw between GX2QueryBegin and End
-    if (query) occlusion_begin(query);
+    if (query) occlusion_begin(query, g_drawScale);
     HiddenDraw hd;
     const bool hiddenDraws = depth && hidden_draws_on();
     if (hiddenDraws) {

@@ -7,7 +7,7 @@
 namespace gfxdk {
 namespace {
 struct Report { uint64_t value, time; };  // deko3d's DkCounter report: 16 bytes
-struct Query { uint32_t address = 0; uint64_t frame = 0; bool inFlight = false; };
+struct Query { uint32_t address = 0; uint64_t frame = 0; bool inFlight = false; float scale = 1; };
 constexpr uint32_t kQueries = 128;
 constexpr uint64_t kNotYet = ~0ull;
 Query g_queries[kQueries];
@@ -26,7 +26,8 @@ void answer_done() {
         // older one is a negative count, which the game took for a sun as bright as 2^64 samples (a white sky).
         if (r[i * 2].value == kNotYet || r[i * 2 + 1].value == kNotYet) continue;
         q.inFlight = false;
-        const uint64_t n = r[i * 2 + 1].value - r[i * 2].value;
+        // the game makes the sun as bright as this count: in the Wii U's pixels, at any internal resolution
+        const uint64_t n = uint64_t(double(r[i * 2 + 1].value - r[i * 2].value) / (double(q.scale) * q.scale) + 0.5);
         pmcs::samples[q.address] = n;
         static int logged = 0;
         if (logged < 10 || (n > 1u << 24 && logged < 60)) {  // an impossible count is always worth a line
@@ -42,7 +43,7 @@ void occlusion_frame() {
     if (g_block) answer_done();
 }
 
-void occlusion_begin(uint32_t address) {
+void occlusion_begin(uint32_t address, float scale) {
     if (!g_block) {
         DkMemBlockMaker m;
         dkMemBlockMakerDefaults(&m, R.device, DK_MEMBLOCK_ALIGNMENT);
@@ -54,7 +55,7 @@ void occlusion_begin(uint32_t address) {
     for (uint32_t i = 0; i < kQueries && g_open < 0; i++)
         if (!g_queries[i].inFlight) g_open = int(i);
     if (g_open < 0) return;  // no answer: the game asks again with its next query
-    g_queries[g_open] = {address, R.frame + 1, true};  // the frame being recorded; R.frame is the last ended one
+    g_queries[g_open] = {address, R.frame + 1, true, scale};  // the frame being recorded; R.frame is the last ended one
     auto* r = static_cast<volatile Report*>(dkMemBlockGetCpuAddr(g_block)) + g_open * 2;
     r[0].value = r[1].value = kNotYet;
     dkCmdBufReportCounter(R.cmd, DkCounter_SamplesPassed, report(g_open, 0));

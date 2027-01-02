@@ -52,7 +52,7 @@ void frame_begin(uint64_t frame);   // waits for the slot's fence, resets its st
 void frame_end();                   // the fence after this frame's commands (recorded into the command buffer)
 bool frame_done(uint64_t frame);    // the GPU has finished that frame's commands (no wait)
 // Color Splash's occlusion queries (occlusion_dk.cpp): around the draw; the finished ones are answered every frame
-void occlusion_begin(uint32_t address);
+void occlusion_begin(uint32_t address, float scale);  // scale: the targets' internal resolution
 void occlusion_end();
 void occlusion_frame();
 // Debug (pixel_history_dk.cpp): the draws of a captured frame that change a pixel
