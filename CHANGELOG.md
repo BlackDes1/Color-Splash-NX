@@ -4,6 +4,7 @@
 
 - **Selling at Prisma Cardware and giving cards to the museum work with buttons.** Until now both needed the touchscreen, so they could not be used on a TV. The buttons are in [docs/controls.md](docs/controls.md). From Project-Lumen-Etherion v1.0.2 to v1.5.0.
 - **"Too many cards! Drop one!" can be answered without the touchscreen:** with 99 cards, a new card opened the menu, but no pointer appeared, and the menu cannot be left without dropping a card (Project-Lumen-Etherion's issue #13).
+- **White haze outdoors at a resolution above 1x:** the game measures how much of the sun is visible in pixels, and a higher resolution counted too many. The default resolution (1x) was not affected. The same fault was fixed in Project-Lumen-Etherion.
 
 ## v1.0.3 — Bugfix Release
 
