@@ -155,6 +155,10 @@ macro(switch_port_executable)
       list(APPEND _dksh dksh_${_name})
     endforeach()
     dkp_add_embedded_binary_library(deko_shaders ${_dksh})
+    # the pictures of the menu's "?" page (cs_help_page.cpp), drawn by tools/make_help_page.py
+    dkp_add_embedded_binary_library(help_page ${CMAKE_SOURCE_DIR}/runtime/assets/help_page/handheld.rgba.zz
+                                              ${CMAKE_SOURCE_DIR}/runtime/assets/help_page/controller.rgba.zz)
+    target_link_libraries(wwhd PRIVATE help_page)
     # deko3d_debug (libdeko3dd): deko3d's checks of every call and its messages (gfx/deko/backend.cpp debug_message: a misuse
     # or failure is logged before the process ends). Release libdeko3d aborts with only a 2359-xxxx result.
     # On while the backend is new (also in Release builds); off for performance measurements.

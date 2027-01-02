@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **The menu's `?` page shows your console instead of the Wii U GamePad:** a handheld in handheld mode, a controller on the TV. The lines end at the Switch's buttons, and the page now also names **`-`** (menu), **`+`** (World Map, where the game allows it) and the right stick (scissors), in all eight languages. The green button of the Wii U's electronic manual, which the game's files do not contain, is gone. After docking or undocking, the picture changes when the menu is opened again.
+
 ## v1.0.4 — Bugfix Release
 
 - **Selling at Prisma Cardware and giving cards to the museum work with buttons.** Until now both needed the touchscreen, so they could not be used on a TV. The buttons are in [docs/controls.md](docs/controls.md). From Project-Lumen-Etherion v1.0.2 to v1.5.0.

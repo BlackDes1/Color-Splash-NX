@@ -986,3 +986,18 @@ The checking form with the seven new hooks (`gen10c`, `build/check.nro`) ran buy
 A test trap: story events can save. The ending and `B3H_Dining_AfterOutSide` leave a save on the world map, and the next start waits there for a level that never comes.
 
 **Console, handheld, stock clocks, v1.0.4's code (log/console_v104) [console]:** selling in `Fld_TN_Shop` with buttons (two cards on the counter, one taken back, one sold, 5000 to 5003 coins) and a card trashed from the menu with A, Up and the question by D-pad and A. 30 fps in all pictures. Not run there: the museum, the menu opened at 99 cards, a resolution above 1x.
+
+### The menu's `?` page without the GamePad (2027-01-02) [Ryujinx]
+
+`Graphics/UI/Fld/Manual.bfres` is a background with the GamePad painted in, and lines and labels as separate pieces. `cs_help_page.cpp` changes the file in memory before the page is made from it (`@0262FF9C`): the GamePad is removed from the game's own background, whose pattern repeats every 146 pixels, and the port's own drawing (`tools/make_help_page.py`) goes in its place. No picture of the game is in the repository. It takes 50 to 140 ms each time the menu is opened in Ryujinx.
+
+What the tests found (log/help):
+
+- The file object has the loaded FRES at `+0x27C`.
+- The green book stayed away only the first time: the page's animations `In` and `Out1` carry its height as well (`0x7BBC`, `0x7DE0`).
+- "World Map" was black, for the old lighter strip: its material gets the other labels' colour.
+- The pieces' textures repeat at their edges. A line that touches the edge shows as a faint line on the other side, so the drawing keeps a margin.
+
+The checking form with the new hook opened the page twice without a violation (log/chk).
+
+Seen: handheld and docked, English, German and Russian, the page opened three times in a row, the settings dialog from it, a press on the book's old place (nothing happens). The World Map label was switched on by writing the game's flag, not by standing in a cleared level. Not seen: the page before the hint and the cut-out are learned, docking while the game runs, the console.

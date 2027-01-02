@@ -311,10 +311,13 @@ static std::u16string card_damage(Cpu* c, uint32_t card) {
     return std::u16string(text.begin(), text.end());
 }
 
+uint32_t help_page_text(const char* label);  // cs_help_page.cpp
+
 // the message text for a label
 extern "C" void hook_02438AD0(Cpu* c) {
     const uint32_t label = c->r[4];
     f_02438AD0_orig(c);
+    if (const uint32_t text = label ? help_page_text(reinterpret_cast<const char*>(mem::ptr(label))) : 0) c->r[3] = text;
     constexpr char kHelp[] = "ItemHelp_PNL_";
     if (!label || strncmp(reinterpret_cast<const char*>(mem::ptr(label)), kHelp, sizeof kHelp - 1) || !g_info.get()) return;
     const std::u16string damage = card_damage(c, label + 9);  // the card's name is the label's end

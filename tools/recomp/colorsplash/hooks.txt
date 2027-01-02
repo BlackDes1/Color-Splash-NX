@@ -55,3 +55,5 @@
 @025F9D24  # choosing a card: after the pen, r24 = the buttons
 @025FA208  # a card is in the frame
 @02633C1C  # card shop: the text of a button (r27), before it is measured
+# the menu's "?" page, runtime/src/cs_help_page.cpp
+@0262FF9C  # a layout (r28) is made from its file (r4)
