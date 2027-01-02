@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Selling at Prisma Cardware and giving cards to the museum work with buttons.** Until now both needed the touchscreen, so they could not be used on a TV. The buttons are in [docs/controls.md](docs/controls.md). From Project-Lumen-Etherion v1.0.2 to v1.5.0.
+
 ## v1.0.3 — Bugfix Release
 
 - **The game's echo and chorus:** the sounds that the Wii U game plays with reverb or chorus now have them. The decay time and levels are the game's own; the fine structure of the echo is a model, not a sample-exact copy.

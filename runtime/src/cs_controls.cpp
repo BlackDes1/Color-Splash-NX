@@ -132,6 +132,12 @@ void cscontrols::pad(uint32_t status) {
     const bool finger = ld16(status + 0x56) != 0;
     if (finger) finger_last = true;
     else if (finger_last && trigger) finger_last = false, waking = trigger & kA;
+    if (!everywhere && !finger && card_pad(status)) {
+        g_worldmap_until = 0;
+        shown = false;
+        g_pointer = 0;
+        return;
+    }
     const float dt = float(std::min<uint64_t>(frame - last, 3));
     g_turn = 0;
     if ((in_menu || everywhere || frame <= g_shop_until.load() || frame <= g_battle_touch_until.load()) && !finger) {
@@ -283,10 +289,12 @@ extern "C" void site_02430CD4(Cpu* c) { splash_y(c); }
 extern "C" void site_02431098(Cpu* c) { splash_x(c); }
 extern "C" void site_024310AC(Cpu* c) { splash_y(c); }
 
+void cscontrols::show_pointer() { g_shop_until = render::frame_count() + 3; }
+
 // ---- the thing shop's update (r31): states 30 to 91 are its list and its question
 extern "C" void site_026299D4(Cpu* c) {
     const uint32_t state = ld32(c->r[31] + 0x38);
-    if (state >= 30 && state <= 91) g_shop_until = render::frame_count() + 3;
+    if (state >= 30 && state <= 91) cscontrols::show_pointer();
 }
 
 // ---- a battle tutorial turns "Advanced + Touch" (2) back into "Basic + Touch" (0): into "Basic + Buttons" (1)

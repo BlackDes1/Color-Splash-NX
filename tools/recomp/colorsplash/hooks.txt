@@ -47,3 +47,11 @@
 @02186944  # battle tutorial: r8 = the battle controls
 @024350F4  # movie sound: r10 = "stop"
 @0211B8A8  # resource loader: r3 = the file another one (r31) depends on, 0 if it was unloaded meanwhile
+# cards with buttons, runtime/src/cs_cards.cpp (addresses from Project-Lumen-Etherion)
+@02622070  # card shop: update (r31)
+@02623AB4  # selling: after the pen
+@02624020  # r3 = the card in the tray that the pen touched
+@025F4A78  # museum: update (r31)
+@025F9D24  # choosing a card: after the pen, r24 = the buttons
+@025FA208  # a card is in the frame
+@02633C1C  # card shop: the text of a button (r27), before it is measured

@@ -21,5 +21,9 @@ Color Splash NX is designed so the entire game can be played comfortably on a TV
 - **Automatic card flick** skips the mandatory GamePad touch-flick gesture after confirming cards.
 - **Card paint + Left Stick Down fix:** pushing the left stick down to play a painted card keeps its paint intact instead of wiping it.
 
+## Shops, Museum & Card Menu Without Touchscreen
+- **Selling cards at Prisma Cardware:** D-Pad or Left Stick chooses a card, `L` / `R` skip several. `A` puts it on the counter, `B` takes the last one back (nothing on the counter: leave), `Plus` or `X` sells, `Y` sorts.
+- **Giving cards to the museum:** the same choice; `A` puts the card into the frame and, once it is there, paints it; `B` takes it back or leaves. The museum's lists show the touch pointer.
+
 ## Handheld Touchscreen
 - In handheld mode, touching the Switch screen works directly as the Wii U GamePad touchscreen at any time (cards, painting, cut-outs, menus, shops) alongside buttons.
